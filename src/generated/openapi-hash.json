@@ -1,6 +1,6 @@
 {
   "schema": "admin-openapi.json",
-  "sha256": "76f29ffb5ebbe25cb7f2129f4e5c224c556bc9e0d5e5fb822701551b53cd43c5",
+  "sha256": "8a15e4e22091b3d15aa1fd4048fdb90cdd3a8c13bd297a1481a32138d33b34ac",
   "acceptedBackendCommit": "9d582d1c88330c5944de6b0431ce29aa7fe4daaf",
   "openapiVersion": "0.1.0",
   "pathCount": 79

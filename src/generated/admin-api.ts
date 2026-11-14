@@ -4814,6 +4814,7 @@ export interface operations {
                 status?: string | null;
                 page?: string;
                 pageSize?: string;
+                kind?: string | null;
             };
             header?: never;
             path?: never;

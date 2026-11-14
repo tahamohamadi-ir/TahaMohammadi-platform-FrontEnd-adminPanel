@@ -1,17 +1,9 @@
-import { useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Notice, TextField } from '@/components/ui/primitives'
 import { StoryEditor } from '@/components/editor/StoryEditor'
 import { AdminApiError } from '@/lib/api/auth'
-import {
-  fetchCompositionDetail,
-  fetchCompositionSchema,
-  type CompositionSectionUpdateIn,
-} from '@/lib/api/composition'
-import {
-  useCompositionDetail,
-  useUpdateComposition,
-} from '@/lib/api/hooks/useComposition'
+import { fetchCompositionDetail } from '@/lib/api/composition'
+import { useCompositionDraft } from '@/lib/composition/useCompositionDraft'
 import { useUpdateContent } from '@/lib/api/hooks/useContent'
 import { LoadingState } from '@/components/ui/states'
 
@@ -178,150 +170,20 @@ function StoryAttachedEditor({
   onDetached: () => void
   detaching: boolean
 }) {
-  const detail = useCompositionDetail(storyId)
-  const schema = useQuery({
-    queryKey: ['composition', 'schema', 'story'],
-    queryFn: () => fetchCompositionSchema('story'),
-  })
-  const save = useUpdateComposition(storyId)
-  const [sections, setSections] = useState<CompositionSectionUpdateIn[] | null>(
-    null,
-  )
+  const {
+    detail,
+    page,
+    schema,
+    draft,
+    change,
+    save,
+    resolveConflict,
+    saveState,
+    autosaveState,
+    conflictDetail,
+    serverError,
+  } = useCompositionDraft(storyId, 'story')
   const [editing, setEditing] = useState(false)
-  const [dirty, setDirty] = useState(false)
-  const [autosaveOutcome, setAutosaveOutcome] = useState<'idle' | 'saved'>(
-    'idle',
-  )
-  const [conflictDetail, setConflictDetail] = useState<string | null>(null)
-  const [serverError, setServerError] = useState<string | null>(null)
-  const editGeneration = useRef(0)
-
-  const page = detail.data
-  const draft =
-    sections ??
-    (page?.sections ?? []).map((section) => ({
-      layout: section.layout,
-      ratio: section.ratio,
-      enabled: section.enabled,
-      blocks: (section.blocks ?? []).map((block) => ({
-        blockType: block.blockType,
-        enabled: block.enabled,
-        settings: { ...(block.settings ?? {}) },
-      })),
-    })) ??
-    []
-
-  function storyPayload(sectionsToSave: CompositionSectionUpdateIn[]) {
-    if (page?.status === 'published') {
-      return { sections: sectionsToSave, status: 'draft' as const }
-    }
-    return { sections: sectionsToSave }
-  }
-
-  async function handleSave() {
-    if (!page) return
-    const generation = editGeneration.current
-    const sectionsToSave = draft
-    setConflictDetail(null)
-    setServerError(null)
-    try {
-      const updated = await save.mutateAsync({
-        payload: storyPayload(sectionsToSave),
-        ifMatch: page.updatedAt,
-      })
-      if (editGeneration.current !== generation) {
-        return
-      }
-      setSections(
-        (updated.sections ?? []).map((section) => ({
-          layout: section.layout,
-          ratio: section.ratio,
-          enabled: section.enabled,
-          blocks: (section.blocks ?? []).map((block) => ({
-            blockType: block.blockType,
-            enabled: block.enabled,
-            settings: { ...(block.settings ?? {}) },
-          })),
-        })),
-      )
-      setDirty(false)
-      setAutosaveOutcome('saved')
-    } catch (error) {
-      if (error instanceof AdminApiError && error.kind === 'conflict') {
-        setConflictDetail(error.message)
-        return
-      }
-      setServerError(
-        error instanceof AdminApiError
-          ? error.message
-          : 'Saving the story failed. Try again.',
-      )
-    }
-  }
-
-  async function handleResolve(choice: 'mine' | 'theirs') {
-    if (choice === 'theirs' || !page) {
-      const refetched = await detail.refetch()
-      const fresh = refetched.data
-      if (fresh) {
-        setSections(
-          (fresh.sections ?? []).map((section) => ({
-            layout: section.layout,
-            ratio: section.ratio,
-            enabled: section.enabled,
-            blocks: (section.blocks ?? []).map((block) => ({
-              blockType: block.blockType,
-              enabled: block.enabled,
-              settings: { ...(block.settings ?? {}) },
-            })),
-          })),
-        )
-      } else {
-        setSections(null)
-      }
-      setDirty(false)
-      setAutosaveOutcome('idle')
-      setConflictDetail(null)
-      return
-    }
-    setConflictDetail(null)
-    const refetched = await detail.refetch()
-    const fresh = refetched.data
-    if (!fresh) {
-      setServerError('The story is no longer available. Reload the page.')
-      return
-    }
-    try {
-      const updated = await save.mutateAsync({
-        payload: storyPayload(draft),
-        ifMatch: fresh.updatedAt,
-      })
-      setSections(
-        (updated.sections ?? []).map((section) => ({
-          layout: section.layout,
-          ratio: section.ratio,
-          enabled: section.enabled,
-          blocks: (section.blocks ?? []).map((block) => ({
-            blockType: block.blockType,
-            enabled: block.enabled,
-            settings: { ...(block.settings ?? {}) },
-          })),
-        })),
-      )
-      setDirty(false)
-      setAutosaveOutcome('saved')
-    } catch (error) {
-      if (error instanceof AdminApiError && error.kind === 'conflict') {
-        setConflictDetail(error.message)
-        return
-      }
-      setServerError(
-        error instanceof AdminApiError
-          ? error.message
-          : 'Saving the story failed. Try again.',
-      )
-    }
-  }
 
   if (detail.isPending) {
     return <LoadingState label="Loading attached story…" variant="form" />
@@ -368,38 +230,15 @@ function StoryAttachedEditor({
       {editing ? (
         <StoryEditor
           page={page}
-          schema={schema.data ?? null}
+          schema={schema}
           sections={draft}
-          onChange={(next) => {
-            editGeneration.current += 1
-            setSections(next)
-            setDirty(true)
-            setAutosaveOutcome('idle')
-          }}
-          onSave={() => void handleSave()}
-          saveState={
-            save.isPending
-              ? 'saving'
-              : conflictDetail
-                ? 'conflict'
-                : serverError
-                  ? 'error'
-                  : !dirty
-                    ? 'saved'
-                    : 'idle'
-          }
-          autosaveState={
-            save.isPending
-              ? 'saving'
-              : dirty
-                ? 'dirty'
-                : autosaveOutcome === 'saved'
-                  ? 'saved'
-                  : 'idle'
-          }
+          onChange={change}
+          onSave={() => void save()}
+          saveState={saveState}
+          autosaveState={autosaveState}
           conflictDetail={conflictDetail}
           serverError={serverError}
-          onResolveConflict={(choice) => void handleResolve(choice)}
+          onResolveConflict={(choice) => void resolveConflict(choice)}
         />
       ) : null}
     </div>

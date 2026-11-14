@@ -406,7 +406,7 @@ function ItemListField({
   )
 }
 
-function FieldInput({
+export function FieldInput({
   spec,
   value,
   onChange,
