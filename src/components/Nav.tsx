@@ -175,6 +175,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     requiresStaff: true,
   },
   {
+    to: '/pages',
+    label: 'Pages',
+    labelFa: 'صفحه‌ها',
+    group: 'content',
+    requiresStaff: true,
+  },
+  {
     to: '/content/landing',
     label: 'Landings',
     labelFa: 'صفحه‌های فرود',
