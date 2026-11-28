@@ -5,6 +5,7 @@ import {
   FieldTextarea,
   SharedSeoFields,
 } from '@/components/editor/research-fields'
+import { FieldSelect } from '@/components/editor/field-select'
 
 /** Course structured editor (PU-10-course, §I01/§I03/§I05, F07).
  * Keys mirror `DETAIL_FIELD_MAPS["course"]` in
@@ -25,6 +26,58 @@ export function CourseFields({
   const prefix = 'course'
   return (
     <div>
+      <FieldSelect
+        id={`${prefix}-courseKind`}
+        label="Course kind"
+        fieldKey="courseKind"
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+        options={[
+          { value: 'teaching', label: 'Teaching (a course I teach)' },
+          { value: 'study', label: 'Study notes (a course I study)' },
+        ]}
+      />
+      <FieldText
+        id={`${prefix}-sourceTitle`}
+        label="Source title (textbook)"
+        fieldKey="sourceTitle"
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <FieldText
+        id={`${prefix}-sourceAuthors`}
+        label="Source authors"
+        fieldKey="sourceAuthors"
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <FieldText
+        id={`${prefix}-sourceEdition`}
+        label="Source edition"
+        fieldKey="sourceEdition"
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <FieldText
+        id={`${prefix}-institution`}
+        label="Institution"
+        fieldKey="institution"
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <FieldText
+        id={`${prefix}-term`}
+        label="Term"
+        fieldKey="term"
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+      />
       <FieldTextarea
         id={`${prefix}-description`}
         label="Description"

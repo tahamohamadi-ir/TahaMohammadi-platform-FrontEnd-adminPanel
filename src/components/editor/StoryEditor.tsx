@@ -1,3 +1,4 @@
+import { LessonTextEditor } from '@/components/editor/lesson-text-editor'
 import { useEffect, useRef, useState } from 'react'
 
 import { StoryLibraryField } from './story-library-fields'
@@ -470,6 +471,15 @@ export function FieldInput({
         type="checkbox"
         checked={value === true}
         onChange={(event) => onChange(event.target.checked)}
+      />
+    )
+  }
+  if (spec.key === 'lmd') {
+    return (
+      <LessonTextEditor
+        inputId={inputId}
+        value={value === undefined || value === null ? '' : String(value)}
+        onChange={(val) => onChange(val)}
       />
     )
   }
