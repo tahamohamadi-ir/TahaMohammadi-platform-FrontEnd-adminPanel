@@ -5,6 +5,12 @@ import {
 } from '@/components/editor/research-fields'
 import { FieldText } from '@/components/editor/research-fields'
 import { FieldSelect } from '@/components/editor/field-select'
+import { ChapterSelect } from '@/components/editor/chapter-select'
+
+function toId(value: unknown): number | null {
+  const n = typeof value === 'string' ? Number(value) : value
+  return typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : null
+}
 
 /** Lesson structured editor (PU-10-lesson, §I01/§I03/§I05, F07).
  * Keys mirror `DETAIL_FIELD_MAPS["lesson"]` in
@@ -43,14 +49,12 @@ export function LessonFields({
         disabled={disabled}
         description="Order among the course lessons; 0 is lesson 1."
       />
-      <FieldNumber
+      <ChapterSelect
         id={`${prefix}-chapterId`}
-        label="Chapter id"
-        fieldKey="chapterId"
-        fields={fields}
-        onChange={onChange}
+        courseId={toId(fields.courseId)}
+        value={toId(fields.chapterId)}
+        onChange={(value) => onChange('chapterId', value)}
         disabled={disabled}
-        description="A chapter of the same course (ids are listed on the course page)."
       />
       <FieldSelect
         id={`${prefix}-lessonKind`}
