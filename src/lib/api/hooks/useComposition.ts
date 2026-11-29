@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  createComposition,
   fetchCompositionDetail,
   listCompositions,
   updateComposition,
+  type CompositionCreateIn,
   type CompositionListParams,
   type CompositionUpdateIn,
 } from '@/lib/api/composition'
@@ -45,6 +47,16 @@ export function useCompositionDetail(pageId: number) {
   return useQuery({
     queryKey: compositionKeys.detail(pageId),
     queryFn: () => fetchCompositionDetail(pageId),
+  })
+}
+
+export function useCreateComposition() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: CompositionCreateIn) => createComposition(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['composition', 'list'] })
+    },
   })
 }
 

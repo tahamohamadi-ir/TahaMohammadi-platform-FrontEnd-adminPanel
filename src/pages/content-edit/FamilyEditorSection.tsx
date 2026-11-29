@@ -4,6 +4,7 @@ import { ArticleFields } from '@/components/editor/article-fields'
 import { BookFields } from '@/components/editor/book-fields'
 import { CollectionFields } from '@/components/editor/collection-fields'
 import { CourseFields } from '@/components/editor/course-fields'
+import { ChapterManager } from '@/components/editor/chapter-manager'
 import { CreativeFields } from '@/components/editor/creative-fields'
 import { LessonFields } from '@/components/editor/lesson-fields'
 import { ProfileFields } from '@/components/editor/profile-fields'
@@ -258,7 +259,14 @@ export function FamilyEditor({
       initialFields={{ ...(content.fields ?? {}) }}
       onSaved={onSaved}
     >
-      {(controls) => editor.render(entity, controls)}
+      {(controls) => (
+        <>
+          {editor.render(entity, controls)}
+          {entity === 'course' ? (
+            <ChapterManager courseId={content.id} />
+          ) : null}
+        </>
+      )}
     </FamilyEditorSection>
   )
 }

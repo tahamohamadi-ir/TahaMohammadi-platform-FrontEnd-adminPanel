@@ -16,6 +16,8 @@ import { GraphPage } from '@/pages/GraphPage'
 import { HomePage } from '@/pages/HomePage'
 import { MediaPage } from '@/pages/MediaPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { PageBuilderPage } from '@/pages/PageBuilderPage'
+import { PagesListPage } from '@/pages/PagesListPage'
 import { PublicationJobsPage } from '@/pages/PublicationJobsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SignInPage } from '@/pages/SignInPage'
@@ -46,6 +48,8 @@ export function AppRouter() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="home" element={<HomePage />} />
+        <Route path="pages" element={<PagesListPage />} />
+        <Route path="pages/:id" element={<PageBuilderPage />} />
         <Route path="timeline" element={<TimelinePage />} />
         <Route path="approvals" element={<ApprovalQueuePage />} />
         <Route path="publication-jobs" element={<PublicationJobsPage />} />
