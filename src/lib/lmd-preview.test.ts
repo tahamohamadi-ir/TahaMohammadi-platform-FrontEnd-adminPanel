@@ -19,4 +19,12 @@ describe('renderLmdPreview', () => {
       'unknown-directive',
     ])
   })
+
+  it('shows a lines stage as a labelled widget block', () => {
+    const { html, issues } = renderLmdPreview(
+      ':::stage\n```widget lines\nid: s1\neqs:\n  - [1, 1, 3]\n  - [1, -1, 1]\n```\n:::\n',
+    )
+    expect(issues).toEqual([])
+    expect(html).toContain('widget lines · s1')
+  })
 })

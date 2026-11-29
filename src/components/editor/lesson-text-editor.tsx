@@ -35,6 +35,10 @@ const SNIPPETS: { label: string; text: string }[] = [
     text: '\n```cards\n- id: c-new\n  kind: why\n  q: "?"\n  a: ""\n```\n',
   },
   {
+    label: 'Lines stage',
+    text: '\n:::stage\n```widget lines\nid: lines-new\neqs:\n  - [1, 1, 3]\n  - [1, -1, 1]\n```\n:::\n',
+  },
+  {
     label: 'Vectors stage',
     text: '\n:::stage\n```widget vectors\nid: stage-new\nu: [2, 1]\nv: [-1, 2]\nc: [1, 1]\n```\n:::\n',
   },
