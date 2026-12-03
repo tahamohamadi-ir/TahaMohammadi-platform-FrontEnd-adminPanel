@@ -480,6 +480,7 @@ export function FieldInput({
         inputId={inputId}
         value={value === undefined || value === null ? '' : String(value)}
         onChange={(val) => onChange(val)}
+        locale={locale}
       />
     )
   }

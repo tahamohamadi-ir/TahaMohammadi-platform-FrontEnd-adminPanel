@@ -8,6 +8,7 @@ import { defineConfig } from 'vite'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const adminBasePath = '/admin/'
+const lxSite = process.env.LX_SITE_ORIGIN ?? 'https://tahamohamadi.ir'
 
 export default defineConfig({
   base: adminBasePath,
@@ -36,6 +37,9 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
+      // The lesson preview loads the site's renderer (Learning v2 P2-02).
+      '/lx-widgets': { target: lxSite, changeOrigin: true },
+      '/katex': { target: lxSite, changeOrigin: true },
     },
   },
   test: {

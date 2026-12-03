@@ -330,3 +330,72 @@ export function updateBadge(
 export function deleteBadge(id: number): Promise<void> {
   return adminJson<void>(`/learning/badges/${id}`, { method: 'DELETE' })
 }
+
+// --- Language versions and parity (Learning v2 phase 2) ---------------------
+
+export type VersionKind = 'course' | 'lesson'
+
+export interface VersionOut {
+  id: number
+  locale: string
+  slug: string
+  title: string
+  status: string
+}
+
+export interface TranslationInfo {
+  id: number
+  locale: string
+  twin: VersionOut | null
+  candidates: VersionOut[]
+}
+
+const versionPath = (kind: VersionKind, id: number) =>
+  `/learning/${kind === 'course' ? 'courses' : 'lessons'}/${id}`
+
+export function getTranslation(
+  kind: VersionKind,
+  id: number,
+): Promise<TranslationInfo> {
+  return adminJson<TranslationInfo>(`${versionPath(kind, id)}/translation`)
+}
+
+export function linkTranslation(
+  kind: VersionKind,
+  id: number,
+  targetId: number,
+): Promise<TranslationInfo> {
+  return adminJson<TranslationInfo>(
+    `${versionPath(kind, id)}/link-translation`,
+    { method: 'POST', headers: json, body: JSON.stringify({ targetId }) },
+  )
+}
+
+export function createSibling(
+  kind: VersionKind,
+  id: number,
+): Promise<VersionOut> {
+  return adminJson<VersionOut>(`${versionPath(kind, id)}/sibling`, {
+    method: 'POST',
+  })
+}
+
+export interface ParityIssue {
+  code: string
+  message: string
+  locale: string | null
+  line: number | null
+}
+
+export interface ParityResult {
+  ok: boolean
+  issues: ParityIssue[]
+}
+
+export function checkParity(fa: string, en: string): Promise<ParityResult> {
+  return adminJson<ParityResult>('/learning/parity', {
+    method: 'POST',
+    headers: json,
+    body: JSON.stringify({ fa, en }),
+  })
+}

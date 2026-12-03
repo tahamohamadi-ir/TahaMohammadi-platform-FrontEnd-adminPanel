@@ -66,3 +66,74 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Learning v2 phase 2: registry menus, widget builder, real preview. */
+.lmd-editor__tools select {
+  font-size: 0.8125rem;
+}
+.lmd-editor__spacer {
+  flex: 1;
+}
+.lmd-editor__theme {
+  font-size: 0.8125rem;
+}
+.lmd-editor__preview:has(.lmd-editor__frame) {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.lmd-editor__preview:has(.lmd-editor__frame) .lmd-editor__issues {
+  padding: 10px 16px 0;
+}
+.lmd-editor__frame {
+  flex: 1;
+  width: 100%;
+  min-height: 70vh;
+  border: 0;
+  border-radius: 8px;
+}
+.widget-builder {
+  border: 1px solid var(--line, #e1e5eb);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-block-end: 12px;
+}
+.widget-builder__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block-end: 10px;
+}
+.widget-builder__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px 16px;
+}
+.widget-builder__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.widget-builder__field[data-kind='matrix'],
+.widget-builder__field[data-kind='yaml'] {
+  grid-column: span 2;
+}
+.widget-builder__field textarea {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+.widget-builder__hint {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.widget-builder__error {
+  font-size: 0.75rem;
+  color: #b42318;
+}
+.widget-builder__actions {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 12px;
+}
