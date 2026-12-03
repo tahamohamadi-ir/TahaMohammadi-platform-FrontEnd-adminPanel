@@ -154,6 +154,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     requiresStaff: true,
   },
   {
+    to: '/learning-game',
+    label: 'Learning game',
+    labelFa: 'بازی آموزش',
+    group: 'content',
+    requiresStaff: true,
+  },
+  {
     to: '/content/collection',
     label: 'Collections',
     labelFa: 'کلکسیون‌ها',

@@ -219,3 +219,114 @@ export interface BuildStatus {
 export function getBuildStatus(): Promise<BuildStatus> {
   return adminJson<BuildStatus>('/learning/build-status')
 }
+
+/** Learning game (Back-End B4-01): XP rules, levels, celebrations and badges. */
+export const XP_KEYS = [
+  'step',
+  'quiz_first',
+  'quiz_later',
+  'exercise',
+  'predict',
+  'goal',
+  'lesson',
+  'card',
+] as const
+export const CELEBRATION_KEYS = ['lesson', 'badge', 'level', 'goal'] as const
+export const BADGE_ICONS = [
+  'book',
+  'stack',
+  'crown',
+  'target',
+  'spark',
+  'flame',
+  'compass',
+  'eye',
+  'cards',
+  'matrix',
+  'trophy',
+  'star',
+] as const
+/** rule type -> its fields (besides `type`). */
+export const RULE_FIELDS: Record<string, ('n' | 'min' | 'chapter')[]> = {
+  lessons_done: ['n'],
+  quiz_streak: ['n'],
+  streak_days: ['n'],
+  goals_reached: ['n'],
+  spot_correct: ['n'],
+  cards_reviewed: ['n'],
+  exam_score: ['min', 'chapter'],
+  chapter_mastered: ['chapter'],
+}
+
+export interface GameSettings {
+  locale: string
+  xpRules: Record<string, number>
+  levelNames: string[]
+  levelStep: number
+  celebrations: Record<string, string>
+}
+
+export interface BadgeRule {
+  type: string
+  n?: number
+  min?: number
+  chapter?: string
+}
+
+export interface Badge {
+  id: number
+  locale: string
+  slug: string
+  title: string
+  description: string
+  icon: string
+  rule: BadgeRule
+  position: number
+  enabled: boolean
+}
+
+export type BadgeIn = Omit<Badge, 'id' | 'locale' | 'position'> & {
+  position?: number
+}
+
+export function getGameSettings(locale: string): Promise<GameSettings> {
+  return adminJson<GameSettings>(`/learning/game/${locale}`)
+}
+
+export function saveGameSettings(
+  locale: string,
+  body: Partial<Omit<GameSettings, 'locale'>>,
+): Promise<GameSettings> {
+  return adminJson<GameSettings>(`/learning/game/${locale}`, {
+    method: 'PUT',
+    headers: json,
+    body: JSON.stringify(body),
+  })
+}
+
+export function listBadges(locale: string): Promise<Badge[]> {
+  return adminJson<Badge[]>(`/learning/game/${locale}/badges`)
+}
+
+export function createBadge(locale: string, body: BadgeIn): Promise<Badge> {
+  return adminJson<Badge>(`/learning/game/${locale}/badges`, {
+    method: 'POST',
+    headers: json,
+    body: JSON.stringify(body),
+  })
+}
+
+export function updateBadge(
+  id: number,
+  body: Partial<BadgeIn>,
+): Promise<Badge> {
+  return adminJson<Badge>(`/learning/badges/${id}`, {
+    method: 'PATCH',
+    headers: json,
+    body: JSON.stringify(body),
+  })
+}
+
+export function deleteBadge(id: number): Promise<void> {
+  return adminJson<void>(`/learning/badges/${id}`, { method: 'DELETE' })
+}
