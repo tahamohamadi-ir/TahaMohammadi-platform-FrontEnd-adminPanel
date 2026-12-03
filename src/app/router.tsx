@@ -15,6 +15,8 @@ import { GraphEditPage } from '@/pages/GraphEditPage'
 import { GraphPage } from '@/pages/GraphPage'
 import { HomePage } from '@/pages/HomePage'
 import { MediaPage } from '@/pages/MediaPage'
+import { MemberDetailPage } from '@/pages/MemberDetailPage'
+import { MembersPage } from '@/pages/MembersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PageBuilderPage } from '@/pages/PageBuilderPage'
 import { PagesListPage } from '@/pages/PagesListPage'
@@ -59,6 +61,8 @@ export function AppRouter() {
         <Route path="graph" element={<GraphPage />} />
         <Route path="graph/:versionId" element={<GraphEditPage />} />
         <Route path="media" element={<MediaPage />} />
+        <Route path="members" element={<MembersPage />} />
+        <Route path="members/:id" element={<MemberDetailPage />} />
         <Route path="content/:entity" element={<ContentListPageRoute />} />
         <Route path="content/:entity/new" element={<ContentEditPageRoute />} />
         <Route path="content/:entity/:id" element={<ContentEditPageRoute />} />
