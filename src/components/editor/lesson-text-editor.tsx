@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { renderLmdPreview } from '@/lib/lmd-preview'
+import { LessonPreview, type PreviewTheme } from './lesson-preview'
+import { useLxSite } from './use-lx-site'
+import { WidgetBuilder } from './widget-builder'
+import { snippetGroups, type Snippet } from '@/lib/lmd-snippets'
+import { fenceAt } from '@/lib/widget-form'
 import 'katex/dist/katex.min.css'
 import './lesson-text-editor.css'
 
-/** Snippets inserted at the caret — the LMD v1 forms (Learning plan §4). */
-const SNIPPETS: { label: string; text: string }[] = [
+/** Used when the site's registry cannot be loaded (Learning plan §4 forms). */
+const FALLBACK: Snippet[] = [
   { label: 'Step', text: '\n## Step title\n\n' },
   {
     label: 'Definition',
@@ -12,35 +16,11 @@ const SNIPPETS: { label: string; text: string }[] = [
   },
   { label: 'Theorem', text: '\n:::theorem[Theorem]\n\n:::\n' },
   { label: 'Intuition', text: '\n:::intuition\n\n:::\n' },
-  {
-    label: 'Example + solution',
-    text: '\n::::example[Example]\nQuestion.\n\n:::solution\n1. First step.\n2. Second step.\n:::\n::::\n',
-  },
   { label: 'Trap', text: '\n:::pitfall\n\n:::\n' },
   { label: 'Summary', text: '\n:::summary\n- \n:::\n' },
   {
-    label: 'Depth tabs',
-    text: '\n::::depth\n:::level[Intuitive]\n\n:::\n:::level[Precise]\n\n:::\n::::\n',
-  },
-  {
-    label: 'Exercise',
-    text: '\n::::exercise[Exercise]\n```quiz\nid: q-new\ntype: mcq\nprompt: "?"\nchoices: ["A", "B"]\nanswer: 0\n```\n\n:::hint\n\n:::\n\n:::solution\n\n:::\n::::\n',
-  },
-  {
-    label: 'Numeric quiz',
-    text: '\n```quiz\nid: q-num\ntype: vector\nprompt: "?"\nlabels: ["c₁", "c₂"]\nanswer: [1, 2]\n```\n',
-  },
-  {
-    label: 'Cards',
-    text: '\n```cards\n- id: c-new\n  kind: why\n  q: "?"\n  a: ""\n```\n',
-  },
-  {
-    label: 'Lines stage',
-    text: '\n:::stage\n```widget lines\nid: lines-new\neqs:\n  - [1, 1, 3]\n  - [1, -1, 1]\n```\n:::\n',
-  },
-  {
-    label: 'Vectors stage',
-    text: '\n:::stage\n```widget vectors\nid: stage-new\nu: [2, 1]\nv: [-1, 2]\nc: [1, 1]\n```\n:::\n',
+    label: 'Quiz',
+    text: '\n```quiz\nid: q-new\ntype: mcq\nprompt: "?"\nchoices: ["A", "B"]\nanswer: 0\n```\n',
   },
 ]
 
@@ -48,39 +28,133 @@ export function LessonTextEditor({
   inputId,
   value,
   onChange,
+  locale = 'fa',
 }: {
   inputId: string
   value: string
   onChange: (value: string) => void
+  locale?: string
 }) {
   const area = useRef<HTMLTextAreaElement>(null)
+  const site = useLxSite()
+  const lang: 'fa' | 'en' = locale === 'en' ? 'en' : 'fa'
+  const [theme, setTheme] = useState<PreviewTheme>('light')
   const [debounced, setDebounced] = useState(value)
+  const [builder, setBuilder] = useState<{
+    start: number
+    end: number
+    initial?: { name: string; body: string }
+  } | null>(null)
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(value), 300)
+    const timer = window.setTimeout(() => setDebounced(value), 400)
     return () => window.clearTimeout(timer)
   }, [value])
-  const preview = useMemo(() => renderLmdPreview(debounced), [debounced])
+  const groups = useMemo(
+    () => (site ? snippetGroups(site.contract) : null),
+    [site],
+  )
 
-  const insert = (text: string) => {
-    const el = area.current
-    const start = el?.selectionStart ?? value.length
-    const end = el?.selectionEnd ?? value.length
+  const replace = (start: number, end: number, text: string) => {
     onChange(value.slice(0, start) + text + value.slice(end))
+    const el = area.current
     window.requestAnimationFrame(() => {
       el?.focus()
       el?.setSelectionRange(start + text.length, start + text.length)
     })
   }
+  const insert = (text: string) => {
+    const el = area.current
+    replace(
+      el?.selectionStart ?? value.length,
+      el?.selectionEnd ?? value.length,
+      text,
+    )
+  }
+  const openBuilder = () => {
+    const pos = area.current?.selectionStart ?? value.length
+    const fence = fenceAt(value, pos)
+    const known = site?.contract.widgets.some((w) => w.name === fence?.name)
+    setBuilder(
+      fence && known
+        ? {
+            start: fence.start,
+            end: fence.end,
+            initial: { name: fence.name, body: fence.body },
+          }
+        : { start: pos, end: area.current?.selectionEnd ?? pos },
+    )
+  }
 
   return (
     <div className="lmd-editor">
       <div className="lmd-editor__tools" role="toolbar" aria-label="Insert">
-        {SNIPPETS.map((s) => (
-          <button key={s.label} type="button" onClick={() => insert(s.text)}>
-            {s.label}
-          </button>
-        ))}
+        <button type="button" onClick={() => insert('\n## Step title\n\n')}>
+          Step
+        </button>
+        {groups
+          ? groups.map((g) => (
+              <select
+                key={g.label}
+                aria-label={`Insert ${g.label.toLowerCase()}`}
+                value=""
+                onChange={(e) => {
+                  const s = g.items[Number(e.target.value)]
+                  if (s) insert(s.text)
+                }}
+              >
+                <option value="">{g.label}…</option>
+                {g.items.map((s, i) => (
+                  <option key={s.label} value={i}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            ))
+          : FALLBACK.slice(1).map((s) => (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => insert(s.text)}
+              >
+                {s.label}
+              </button>
+            ))}
+        <button
+          type="button"
+          onClick={openBuilder}
+          disabled={!site}
+          title="Insert a widget, or edit the widget at the caret"
+        >
+          Widget builder…
+        </button>
+        <span className="lmd-editor__spacer" />
+        <label className="lmd-editor__theme">
+          Preview{' '}
+          <select
+            value={theme}
+            onChange={(e) => setTheme(e.target.value as PreviewTheme)}
+          >
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
       </div>
+      {builder && site ? (
+        <WidgetBuilder
+          widgets={site.contract.widgets}
+          initial={builder.initial}
+          onCancel={() => setBuilder(null)}
+          onSubmit={(fence) => {
+            const lead = builder.initial
+              ? ''
+              : builder.start > 0 && value[builder.start - 1] !== '\n'
+                ? '\n\n'
+                : '\n'
+            replace(builder.start, builder.end, lead + fence)
+            setBuilder(null)
+          }}
+        />
+      ) : null}
       <div className="lmd-editor__panes">
         <textarea
           ref={area}
@@ -92,18 +166,12 @@ export function LessonTextEditor({
           dir="auto"
           spellCheck={false}
         />
-        <div className="lmd-editor__preview" dir="auto" aria-label="Preview">
-          {preview.issues.length ? (
-            <ul className="lmd-editor__issues" role="alert">
-              {preview.issues.map((i) => (
-                <li key={`${i.line}-${i.code}`}>
-                  line {i.line}: {i.message}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <div dangerouslySetInnerHTML={{ __html: preview.html }} />
-        </div>
+        <LessonPreview
+          site={site}
+          source={debounced}
+          locale={lang}
+          theme={theme}
+        />
       </div>
     </div>
   )
