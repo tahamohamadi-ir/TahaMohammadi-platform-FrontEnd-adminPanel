@@ -4,17 +4,63 @@ import {
   deleteChapter,
   listChapters,
   reorderChapters,
+  getTranslation,
   updateChapter,
   type ChapterOut,
+  type VersionOut,
 } from '@/lib/api/learning'
 
+const NAME: Record<string, string> = { fa: 'Persian', en: 'English' }
+
+interface Twin {
+  course: VersionOut
+  chapters: ChapterOut[]
+}
+
+/** The other-language course and its chapters; null when there is none. */
+async function loadTwin(courseId: number): Promise<Twin | null> {
+  const info = await getTranslation('course', courseId)
+  if (!info.twin) return null
+  return { course: info.twin, chapters: await listChapters(info.twin.id) }
+}
+
 /** Course chapters: add, rename, reorder and delete (Learning plan A-L01).
- * A chapter can be deleted only when no lesson points at it. */
+ * A chapter can be deleted only when no lesson points at it. Chapters pair
+ * across languages by slug; the other-language column shows each pair or
+ * creates the missing chapter in the translated course (Learning v2 A2-04). */
 export function ChapterManager({ courseId }: { courseId: number }) {
   const [chapters, setChapters] = useState<ChapterOut[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState({ slug: '', title: '' })
+  const [twin, setTwin] = useState<Twin | null | undefined>(undefined)
+
+  const refreshTwin = useCallback(async () => {
+    try {
+      setTwin(await loadTwin(courseId))
+    } catch {
+      setTwin(undefined) // the column simply stays hidden
+    }
+  }, [courseId])
+  useEffect(() => {
+    void refreshTwin()
+  }, [refreshTwin])
+
+  const twinBySlug = new Map(twin?.chapters.map((c) => [c.slug, c]) ?? [])
+  const missing = twin ? chapters.filter((c) => !twinBySlug.has(c.slug)) : []
+  const otherName = twin ? (NAME[twin.course.locale] ?? twin.course.locale) : ''
+  const createInTwin = (list: ChapterOut[]) =>
+    void run(async () => {
+      for (const ch of list)
+        await createChapter(twin!.course.id, {
+          slug: ch.slug,
+          title: ch.title,
+          summary: ch.summary,
+          sourceRef: ch.sourceRef,
+          position: ch.position,
+        })
+      await refreshTwin()
+    })
 
   const run = useCallback(
     async (job: () => Promise<ChapterOut[] | void>) => {
@@ -91,6 +137,26 @@ export function ChapterManager({ courseId }: { courseId: number }) {
               >
                 Delete
               </button>
+              {twin ? (
+                <span className="chapter-manager__twin">
+                  {' '}
+                  · {otherName}:{' '}
+                  {twinBySlug.has(ch.slug) ? (
+                    <span title={twinBySlug.get(ch.slug)!.title}>
+                      ✓ {twinBySlug.get(ch.slug)!.title}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      title={`Create "${ch.slug}" in the ${otherName} course; translate its title there.`}
+                      onClick={() => createInTwin([ch])}
+                    >
+                      Create
+                    </button>
+                  )}
+                </span>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -99,6 +165,23 @@ export function ChapterManager({ courseId }: { courseId: number }) {
           No chapters yet. Lessons without a chapter are listed at the end.
         </p>
       )}
+      {twin === null ? (
+        <p className="muted admin-small">
+          This course has no other-language version yet; create or link it under
+          Language versions.
+        </p>
+      ) : null}
+      {twin && missing.length > 1 ? (
+        <p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => createInTwin(missing)}
+          >
+            Create the {missing.length} missing {otherName} chapters
+          </button>
+        </p>
+      ) : null}
       <form
         onSubmit={(e) => {
           e.preventDefault()

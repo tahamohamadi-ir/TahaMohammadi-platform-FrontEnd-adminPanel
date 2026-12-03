@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { DualLessonEditor } from '@/components/learning/DualLessonEditor'
 import { lessonText } from '@/lib/api/lesson-text'
 import {
   checkParity,
@@ -33,6 +34,7 @@ export function LanguageVersionsPanel({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [parity, setParity] = useState<ParityResult | null>(null)
+  const [dual, setDual] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -148,7 +150,24 @@ export function LanguageVersionsPanel({
             }
           >
             Check that fa and en match
+          </button>{' '}
+          <button
+            type="button"
+            aria-expanded={dual}
+            onClick={() => setDual((v) => !v)}
+          >
+            Edit Persian and English side by side
           </button>
+          {dual ? (
+            <DualLessonEditor
+              ids={
+                info.locale === 'fa'
+                  ? { fa: id, en: info.twin.id }
+                  : { fa: info.twin.id, en: id }
+              }
+              onClose={() => setDual(false)}
+            />
+          ) : null}
           {parity ? (
             parity.ok ? (
               <p role="status">

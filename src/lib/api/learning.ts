@@ -18,6 +18,7 @@ export interface ChapterIn {
   title: string
   summary?: string
   sourceRef?: string
+  position?: number
 }
 
 const json = { 'Content-Type': 'application/json' }
