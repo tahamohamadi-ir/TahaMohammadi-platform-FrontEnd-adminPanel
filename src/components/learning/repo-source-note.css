@@ -1,0 +1,13 @@
+.repo-source-note {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, #b7791f 45%, transparent);
+  border-inline-start-width: 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #b7791f 10%, transparent);
+  line-height: 1.5;
+}
+
+.repo-source-note a {
+  overflow-wrap: anywhere;
+}

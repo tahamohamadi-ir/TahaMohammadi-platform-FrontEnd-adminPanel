@@ -156,6 +156,8 @@ export interface LessonLearning {
   requires: string[]
   twin: { id: number; locale: string; status: string } | null
   courseLessons: { slug: string; title: string }[]
+  /** "owner/repo:path" when the text is synced from the courses repo. */
+  contentRepo?: string
 }
 
 export function getLessonLearning(id: number): Promise<LessonLearning> {
