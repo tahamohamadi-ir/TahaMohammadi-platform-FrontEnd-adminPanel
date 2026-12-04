@@ -29,7 +29,14 @@ const body = (snippet: string) =>
   snippet.match(/```widget [\w-]+\n([\s\S]*?)```/)?.[1] ?? ''
 
 describe.skipIf(!contract)('admin covers the site registry (Q2-01)', () => {
-  const c = contract!
+  // The body still runs (to collect tests) when skipped, so no `!` here.
+  const c: LxContract = contract ?? {
+    version: 0,
+    widgets: [],
+    fences: [],
+    quizTypes: [],
+    directives: [],
+  }
   const ready = c.widgets.filter((w) => w.status === 'ready')
 
   it('every ready widget, quiz type, fence and box has a menu entry', () => {
@@ -62,8 +69,6 @@ describe.skipIf(!contract)('admin covers the site registry (Q2-01)', () => {
       }
       // Keys the schema does not list would be lost by the form.
       expect(Object.keys(value).filter((k) => !(k in back))).toEqual([])
-      expect(readFence(body(writeFence(w.name, back, w.schema)))).toEqual(
-        value,
-      )
+      expect(readFence(body(writeFence(w.name, back, w.schema)))).toEqual(value)
     })
 })
