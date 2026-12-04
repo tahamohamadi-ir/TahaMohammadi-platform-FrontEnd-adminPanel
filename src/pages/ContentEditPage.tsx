@@ -32,6 +32,7 @@ import {
   metadataStatusOptions,
   SchemaField,
 } from '@/pages/content-edit/SchemaField'
+import { RepoSourceNote } from '@/components/learning/RepoSourceNote'
 import { StorySection } from '@/pages/content-edit/StorySection'
 import { entityLabel } from '@/pages/ContentListPage'
 
@@ -301,6 +302,10 @@ export function ContentEditPage({ entity }: { entity: string }) {
               </p>
             </form>
           )}
+
+          {isEdit && data && entity === 'lesson' ? (
+            <RepoSourceNote lessonId={data.id} />
+          ) : null}
 
           {isEdit && data && entitySupportsStory(entity) ? (
             <StorySection

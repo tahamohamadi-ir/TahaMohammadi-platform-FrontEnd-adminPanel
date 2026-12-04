@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LessonPreview } from '@/components/editor/lesson-preview'
+import { RepoSourceNote } from '@/components/learning/RepoSourceNote'
 import { useLxSite } from '@/components/editor/use-lx-site'
 import { AdminApiError } from '@/lib/api/auth'
 import {
@@ -240,6 +241,7 @@ export function DualLessonEditor({
   const enSteps = stepTitles(sides.en.text)
   return (
     <div className="dual-editor">
+      <RepoSourceNote lessonId={ids.fa} />
       <div className="dual-editor__bar" role="toolbar" aria-label="fa and en">
         <label>
           <input

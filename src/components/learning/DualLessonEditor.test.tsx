@@ -31,7 +31,10 @@ const api = vi.hoisted(() => ({
   })),
   updateComposition: vi.fn(),
 }))
-vi.mock('@/lib/api/learning', () => ({ checkParity: api.checkParity }))
+vi.mock('@/lib/api/learning', () => ({
+  checkParity: api.checkParity,
+  getLessonLearning: vi.fn(async () => ({ contentRepo: '' })),
+}))
 vi.mock('@/lib/api/content', () => ({
   fetchContentDetail: api.fetchContentDetail,
 }))
