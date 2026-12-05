@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 
 import { AdminApiError, fetchCsrfToken } from '@/lib/api/auth'
-import { isMfaRequiredError, useAuth } from '@/lib/auth/AuthProvider'
+import { useAuth } from '@/lib/auth/AuthProvider'
 
 export function SignInPage() {
   const { login, status } = useAuth()
@@ -13,7 +13,7 @@ export function SignInPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [otpToken, setOtpToken] = useState('')
-  const [showMfa, setShowMfa] = useState(false)
+  const [showOtpField, setShowOtpField] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -39,10 +39,14 @@ export function SignInPage() {
         otpToken: otpToken.trim() || null,
       })
     } catch (caught) {
-      if (isMfaRequiredError(caught) && !showMfa) {
-        setShowMfa(true)
-        setError('Enter your authenticator code or recovery code.')
-      } else if (caught instanceof AdminApiError) {
+      // The server answers 401 AUTH_FAILED for a wrong password, a non-staff
+      // account AND a missing or wrong second factor — deliberately, so a
+      // failed sign-in never reveals that the password was the correct part.
+      // So the panel cannot know which one happened and must not claim to.
+      // It shows what the server said and offers the code field as an option
+      // for whoever does have 2FA enabled.
+      setShowOtpField(true)
+      if (caught instanceof AdminApiError) {
         setError(caught.message)
       } else {
         setError('Sign-in failed. Please try again.')
@@ -86,9 +90,9 @@ export function SignInPage() {
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>
-          {showMfa && (
+          {showOtpField && (
             <label>
-              Authenticator or recovery code
+              Authenticator or recovery code <span className="muted">(only if two-factor is enabled)</span>
               <input
                 type="text"
                 name="otpToken"
