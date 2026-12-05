@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
-import type { AdminUserOut, LoginIn, AdminApiError } from '@/lib/api/auth'
+import type { AdminUserOut, LoginIn } from '@/lib/api/auth'
 import {
   fetchCurrentAdmin,
   installDefaultCsrfProvider,
@@ -76,13 +76,4 @@ export function useAuth(): AuthContextValue {
     throw new Error('useAuth must be used within AuthProvider')
   }
   return context
-}
-
-export function isMfaRequiredError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    (error as AdminApiError).code === 'AUTH_FAILED'
-  )
 }
