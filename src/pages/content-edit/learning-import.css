@@ -1,0 +1,64 @@
+.lx-import__text {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+.lx-import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.lx-import__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lx-import__table th,
+.lx-import__table td {
+  text-align: start;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.lx-import__row,
+.lx-import__line {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+.lx-import__row:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+.lx-import__action {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid currentColor;
+}
+.lx-import__action--create {
+  color: #1f7a3d;
+}
+.lx-import__action--update {
+  color: #8a5a00;
+}
+.lx-import__action--unchanged {
+  color: #5c6370;
+}
+.lx-import__action--blocked {
+  color: #b42318;
+}
+.lx-import__issues {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+.lx-import__error {
+  color: #b42318;
+}
+.lx-import__ok {
+  color: #1f7a3d;
+}

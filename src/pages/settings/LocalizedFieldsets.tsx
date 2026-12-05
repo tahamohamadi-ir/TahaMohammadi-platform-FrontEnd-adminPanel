@@ -4,6 +4,7 @@ import { Notice, SelectField, TextField } from '@/components/ui/primitives'
 import type { LocalizedSiteSettingsAdminOut } from '@/lib/api/settings'
 import { LinkIcon, TypeIcon } from 'lucide-react'
 import { EmptyState } from '@/components/ui/states'
+import { copyGroup, copyGroups } from '@/lib/copy-groups'
 
 /* Fieldsets of the localized settings form (§I04). Uncontrolled fields are
  * read by name in LocalizedSettingsSection's submit handler; the two
@@ -358,13 +359,51 @@ export function CopyEntriesFieldset({
   copyEntries: CopyEntryDraft[]
   setCopyEntries: (next: CopyEntryDraft[]) => void
 }) {
+  const [group, setGroup] = useState('')
+  const [query, setQuery] = useState('')
+  const groups = copyGroups(copyEntries)
+  const q = query.trim().toLowerCase()
+  const shown = (entry: CopyEntryDraft) =>
+    !entry.key ||
+    ((!group || copyGroup(entry.key) === group) &&
+      (!q ||
+        entry.key.toLowerCase().includes(q) ||
+        entry.value.toLowerCase().includes(q)))
   return (
     <fieldset>
       <legend>Managed copy & UI text (§I04)</legend>
       <p className="muted admin-small">
         Editable interface strings, action labels, and section copy stored in
-        CMS dictionary.
+        CMS dictionary. Keys starting with <code>learning.</code> are the course
+        and lesson interface text.
       </p>
+      {groups.length > 1 ? (
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <label className="admin-small">
+            Group{' '}
+            <select
+              value={group}
+              onChange={(e) => setGroup(e.target.value)}
+              aria-label="Copy group"
+            >
+              <option value="">All ({copyEntries.length})</option>
+              {groups.map(([name, n]) => (
+                <option key={name} value={name}>
+                  {name} ({n})
+                </option>
+              ))}
+            </select>
+          </label>
+          <input
+            type="search"
+            aria-label="Search copy"
+            placeholder="Search keys and text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="admin-input"
+          />
+        </div>
+      ) : null}
       {copyEntries.length === 0 ? (
         <EmptyState
           icon={TypeIcon}
@@ -387,51 +426,55 @@ export function CopyEntriesFieldset({
               </tr>
             </thead>
             <tbody>
-              {copyEntries.map((entry, idx) => (
-                <tr key={idx}>
-                  <td className="w-[35%]">
-                    <input
-                      type="text"
-                      aria-label={`Copy entry ${idx + 1} key`}
-                      placeholder="e.g. hero.cta.read"
-                      value={entry.key}
-                      onChange={(e) => {
-                        const next = [...copyEntries]
-                        next[idx] = { ...next[idx], key: e.target.value }
-                        setCopyEntries(next)
-                      }}
-                      className="admin-input admin-mono"
-                    />
-                  </td>
-                  <td>
-                    <textarea
-                      aria-label={`Copy entry ${idx + 1} value`}
-                      rows={2}
-                      value={entry.value}
-                      onChange={(e) => {
-                        const next = [...copyEntries]
-                        next[idx] = {
-                          ...next[idx],
-                          value: e.target.value,
-                        }
-                        setCopyEntries(next)
-                      }}
-                      className="admin-input"
-                    />
-                  </td>
-                  <td className="w-[10%]">
-                    <button
-                      type="button"
-                      className="admin-button admin-button--secondary"
-                      onClick={() => {
-                        setCopyEntries(copyEntries.filter((_, i) => i !== idx))
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {copyEntries.map((entry, idx) =>
+                shown(entry) ? (
+                  <tr key={idx}>
+                    <td className="w-[35%]">
+                      <input
+                        type="text"
+                        aria-label={`Copy entry ${idx + 1} key`}
+                        placeholder="e.g. hero.cta.read"
+                        value={entry.key}
+                        onChange={(e) => {
+                          const next = [...copyEntries]
+                          next[idx] = { ...next[idx], key: e.target.value }
+                          setCopyEntries(next)
+                        }}
+                        className="admin-input admin-mono"
+                      />
+                    </td>
+                    <td>
+                      <textarea
+                        aria-label={`Copy entry ${idx + 1} value`}
+                        rows={2}
+                        value={entry.value}
+                        onChange={(e) => {
+                          const next = [...copyEntries]
+                          next[idx] = {
+                            ...next[idx],
+                            value: e.target.value,
+                          }
+                          setCopyEntries(next)
+                        }}
+                        className="admin-input"
+                      />
+                    </td>
+                    <td className="w-[10%]">
+                      <button
+                        type="button"
+                        className="admin-button admin-button--secondary"
+                        onClick={() => {
+                          setCopyEntries(
+                            copyEntries.filter((_, i) => i !== idx),
+                          )
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ) : null,
+              )}
             </tbody>
           </table>
         </div>

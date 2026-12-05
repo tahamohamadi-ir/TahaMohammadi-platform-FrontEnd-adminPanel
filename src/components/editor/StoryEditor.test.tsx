@@ -213,9 +213,7 @@ describe('story editor (PU-09-editor)', () => {
       fireEvent.change(screen.getByLabelText(/markdown \(required\)/i), {
         target: { value: '' },
       })
-      expect(
-        document.querySelector('[data-autosave-armed="true"]'),
-      ).toBeNull()
+      expect(document.querySelector('[data-autosave-armed="true"]')).toBeNull()
       await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
       expect(onSave).toHaveBeenCalledTimes(1)
     } finally {

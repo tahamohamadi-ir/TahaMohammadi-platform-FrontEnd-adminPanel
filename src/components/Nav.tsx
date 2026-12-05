@@ -7,6 +7,7 @@ import {
   NetworkIcon,
   SendIcon,
   SettingsIcon,
+  UsersIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -20,7 +21,13 @@ import {
 import { cn } from '@/lib/utils'
 
 export type NavGroupId =
-  'content' | 'atlas' | 'media' | 'publishing' | 'insights' | 'settings'
+  | 'content'
+  | 'atlas'
+  | 'media'
+  | 'people'
+  | 'publishing'
+  | 'insights'
+  | 'settings'
 
 export interface NavItem {
   to: string
@@ -52,6 +59,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     icon: NetworkIcon,
   },
   { id: 'media', label: 'Media', labelFa: 'رسانه', icon: ImageIcon },
+  { id: 'people', label: 'People', labelFa: 'کاربران', icon: UsersIcon },
   {
     id: 'publishing',
     label: 'Publishing',
@@ -154,6 +162,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     requiresStaff: true,
   },
   {
+    to: '/learning-game',
+    label: 'Learning game',
+    labelFa: 'بازی آموزش',
+    group: 'content',
+    requiresStaff: true,
+  },
+  {
     to: '/content/collection',
     label: 'Collections',
     labelFa: 'کلکسیون‌ها',
@@ -171,6 +186,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     to: '/content/profile',
     label: 'Profiles',
     labelFa: 'پروفایل‌ها',
+    group: 'content',
+    requiresStaff: true,
+  },
+  {
+    to: '/pages',
+    label: 'Pages',
+    labelFa: 'صفحه‌ها',
     group: 'content',
     requiresStaff: true,
   },
@@ -214,6 +236,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Media',
     labelFa: 'کتابخانهٔ رسانه',
     group: 'media',
+    requiresStaff: true,
+  },
+  {
+    to: '/members',
+    label: 'Members',
+    labelFa: 'کاربران',
+    group: 'people',
     requiresStaff: true,
   },
   {

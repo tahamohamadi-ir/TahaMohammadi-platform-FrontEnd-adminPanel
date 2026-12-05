@@ -4,6 +4,11 @@ import { ArticleFields } from '@/components/editor/article-fields'
 import { BookFields } from '@/components/editor/book-fields'
 import { CollectionFields } from '@/components/editor/collection-fields'
 import { CourseFields } from '@/components/editor/course-fields'
+import { ChapterManager } from '@/components/editor/chapter-manager'
+import { LanguageVersionsPanel } from '@/components/learning/LanguageVersionsPanel'
+import { BuildStatus } from '@/components/learning/BuildStatus'
+import { LessonLearningPanel } from '@/components/learning/LessonLearningPanel'
+import { LearningImportPanel } from '@/pages/content-edit/LearningImportPanel'
 import { CreativeFields } from '@/components/editor/creative-fields'
 import { LessonFields } from '@/components/editor/lesson-fields'
 import { ProfileFields } from '@/components/editor/profile-fields'
@@ -258,7 +263,28 @@ export function FamilyEditor({
       initialFields={{ ...(content.fields ?? {}) }}
       onSaved={onSaved}
     >
-      {(controls) => editor.render(entity, controls)}
+      {(controls) => (
+        <>
+          {editor.render(entity, controls)}
+          {entity === 'course' ? (
+            <>
+              <BuildStatus />
+              <LanguageVersionsPanel kind="course" id={content.id} />
+              <ChapterManager courseId={content.id} />
+              <LearningImportPanel courseId={content.id} />
+            </>
+          ) : null}
+          {entity === 'lesson' ? (
+            <>
+              <LessonLearningPanel
+                lessonId={content.id}
+                onPublished={onSaved}
+              />
+              <LanguageVersionsPanel kind="lesson" id={content.id} />
+            </>
+          ) : null}
+        </>
+      )}
     </FamilyEditorSection>
   )
 }

@@ -25,6 +25,7 @@ export interface CompositionListParams {
   q?: string
   locale?: string
   status?: string
+  kind?: string
   page?: number
   pageSize?: number
 }
@@ -36,6 +37,7 @@ export function compositionListPath(
   if (params.q) search.set('q', params.q)
   if (params.locale) search.set('locale', params.locale)
   if (params.status) search.set('status', params.status)
+  if (params.kind) search.set('kind', params.kind)
   if (params.page !== undefined) search.set('page', String(params.page))
   if (params.pageSize !== undefined) {
     search.set('pageSize', String(params.pageSize))

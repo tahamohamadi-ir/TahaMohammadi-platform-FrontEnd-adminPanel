@@ -15,11 +15,16 @@ import { GraphEditPage } from '@/pages/GraphEditPage'
 import { GraphPage } from '@/pages/GraphPage'
 import { HomePage } from '@/pages/HomePage'
 import { MediaPage } from '@/pages/MediaPage'
+import { MemberDetailPage } from '@/pages/MemberDetailPage'
+import { MembersPage } from '@/pages/MembersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { PageBuilderPage } from '@/pages/PageBuilderPage'
+import { PagesListPage } from '@/pages/PagesListPage'
 import { PublicationJobsPage } from '@/pages/PublicationJobsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SignInPage } from '@/pages/SignInPage'
 import { TimelinePage } from '@/pages/TimelinePage'
+import { LearningGamePage } from '@/pages/LearningGamePage'
 
 function ContentListPageRoute() {
   const { entity } = useParams()
@@ -46,13 +51,18 @@ export function AppRouter() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="home" element={<HomePage />} />
+        <Route path="pages" element={<PagesListPage />} />
+        <Route path="pages/:id" element={<PageBuilderPage />} />
         <Route path="timeline" element={<TimelinePage />} />
+        <Route path="learning-game" element={<LearningGamePage />} />
         <Route path="approvals" element={<ApprovalQueuePage />} />
         <Route path="publication-jobs" element={<PublicationJobsPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="graph" element={<GraphPage />} />
         <Route path="graph/:versionId" element={<GraphEditPage />} />
         <Route path="media" element={<MediaPage />} />
+        <Route path="members" element={<MembersPage />} />
+        <Route path="members/:id" element={<MemberDetailPage />} />
         <Route path="content/:entity" element={<ContentListPageRoute />} />
         <Route path="content/:entity/new" element={<ContentEditPageRoute />} />
         <Route path="content/:entity/:id" element={<ContentEditPageRoute />} />
