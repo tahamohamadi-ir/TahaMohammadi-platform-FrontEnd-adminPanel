@@ -212,12 +212,16 @@ export function ContentListPage({ entity }: { entity: string }) {
                 key: 'title',
                 header: 'Title',
                 render: (row) => (
-                  <Link to={`/content/${entity}/${row.id}`}>
+                  <Link dir="auto" to={`/content/${entity}/${row.id}`}>
                     {row.title} ({row.locale})
                   </Link>
                 ),
               },
-              { key: 'slug', header: 'Slug' },
+              {
+                key: 'slug',
+                header: 'Slug',
+                render: (row) => <span dir="ltr">{row.slug}</span>,
+              },
               { key: 'status', header: 'Status' },
               { key: 'updatedAt', header: 'Updated' },
             ]}

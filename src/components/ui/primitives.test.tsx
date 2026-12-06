@@ -136,3 +136,34 @@ describe('admin primitives (ADMIN-120)', () => {
     expect(screen.getByText('cover.png')).toBeInTheDocument()
   })
 })
+
+describe('field direction (RTL admin)', () => {
+  it('keeps numbers, dates, slugs and ids left-to-right', async () => {
+    const { TextField, inferFieldDir } =
+      await import('@/components/ui/primitives')
+    expect(inferFieldDir('number', 'x')).toBe('ltr')
+    expect(inferFieldDir('date', 'x')).toBe('ltr')
+    expect(inferFieldDir(undefined, 'slug')).toBe('ltr')
+    expect(inferFieldDir(undefined, 'field-translationKey')).toBe('ltr')
+    expect(inferFieldDir(undefined, 'field-storyId')).toBe('ltr')
+    expect(inferFieldDir(undefined, 'field-title')).toBe('auto')
+    expect(inferFieldDir('number', 'x', 'rtl')).toBe('rtl')
+    const { render, screen } = await import('@testing-library/react')
+    render(<TextField id="node-pos-x" label="X" type="number" />)
+    expect(screen.getByLabelText('X')).toHaveAttribute('dir', 'ltr')
+  })
+
+  it('lets free text and textareas follow their own script', async () => {
+    const { TextField, TextareaField } =
+      await import('@/components/ui/primitives')
+    const { render, screen } = await import('@testing-library/react')
+    render(
+      <>
+        <TextField id="node-label" label="Label" />
+        <TextareaField id="node-summary" label="Summary" />
+      </>,
+    )
+    expect(screen.getByLabelText('Label')).toHaveAttribute('dir', 'auto')
+    expect(screen.getByLabelText('Summary')).toHaveAttribute('dir', 'auto')
+  })
+})

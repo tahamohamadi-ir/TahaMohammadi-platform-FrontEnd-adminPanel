@@ -403,3 +403,16 @@ textarea.admin-input {
   margin-block-start: 0;
   flex-wrap: nowrap;
 }
+
+/* RTL pages hold English sentences too: resolve each block's own direction so
+ * trailing punctuation stays at the end ("…archive individually." not
+ * ".…archive individually"). Layout stays RTL; only bidi resolution changes. */
+[dir='rtl']
+  :is(p, li, td, th, label, legend, caption, figcaption, h1, h2, h3, h4) {
+  unicode-bidi: plaintext;
+}
+
+/* Left-to-right data keeps its natural edge instead of mirroring. */
+.admin-input[dir='ltr'] {
+  text-align: left;
+}
