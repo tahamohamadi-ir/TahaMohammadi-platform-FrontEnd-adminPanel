@@ -184,7 +184,14 @@ export function MembersPage() {
 
       {members.data ? (
         members.data.items.length === 0 ? (
-          <EmptyState title="No member matches these filters." />
+          query || state || role ? (
+            <EmptyState title="No member matches these filters." />
+          ) : (
+            <EmptyState
+              title="No one has created a learning account yet."
+              description="Accounts appear here once a reader chooses to keep their progress."
+            />
+          )
         ) : (
           <>
             <Table
