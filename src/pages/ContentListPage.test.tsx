@@ -200,4 +200,89 @@ describe('ContentListPage (ADMIN-160/170)', () => {
     })
     expect(bulkCalled).toBe(true)
   })
+
+  function stubPublish(
+    handler: (body: Record<string, unknown>) => unknown,
+    calls: Record<string, unknown>[],
+  ) {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+          const url = String(input)
+          if (url.includes('/auth/me')) return Promise.resolve(jsonResponse(ME))
+          if (url.includes('/bulk-publish')) {
+            const body = JSON.parse(String(init?.body)) as Record<
+              string,
+              unknown
+            >
+            calls.push(body)
+            return Promise.resolve(jsonResponse(handler(body)))
+          }
+          return Promise.resolve(jsonResponse(PAGE1))
+        }),
+    )
+  }
+
+  it('publishes the selected rows after a confirm, with no feature flag', async () => {
+    const calls: Record<string, unknown>[] = []
+    stubPublish(
+      () => ({
+        published: 2,
+        skipped: 0,
+        ids: [7, 8],
+        done: true,
+        nextAfterId: 8,
+      }),
+      calls,
+    )
+    renderList()
+    await screen.findByRole('table')
+    expect(
+      screen.getByRole('button', { name: /publish selected \(0\)/i }),
+    ).toBeDisabled()
+    fireEvent.click(screen.getByLabelText(/select all rows on this page/i))
+    fireEvent.click(
+      screen.getByRole('button', { name: /publish selected \(2\)/i }),
+    )
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: /confirm publish/i,
+      }),
+    )
+    expect(
+      await screen.findByText(/published 2; skipped 0/i),
+    ).toBeInTheDocument()
+    expect(calls).toEqual([{ ids: [7, 8] }])
+  })
+
+  it('publishes every draft in batches until the backend says done', async () => {
+    const calls: Record<string, unknown>[] = []
+    stubPublish(
+      (body) =>
+        body.afterId === 0
+          ? { published: 50, skipped: 1, ids: [], done: false, nextAfterId: 51 }
+          : { published: 20, skipped: 0, ids: [], done: true, nextAfterId: 80 },
+      calls,
+    )
+    renderList()
+    await screen.findByRole('table')
+    fireEvent.change(screen.getByLabelText(/locale/i), {
+      target: { value: 'fa' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /publish all drafts/i }))
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: /confirm publish/i,
+      }),
+    )
+    expect(
+      await screen.findByText(/published 70; skipped 1/i),
+    ).toBeInTheDocument()
+    expect(calls).toEqual([
+      { all: true, locale: 'fa', afterId: 0 },
+      { all: true, locale: 'fa', afterId: 51 },
+    ])
+  })
 })

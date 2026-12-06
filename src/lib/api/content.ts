@@ -161,3 +161,31 @@ export async function bulkArchiveContent(
     },
   )
 }
+
+export interface BulkPublishResult {
+  published: number
+  skipped: number
+  ids: number[]
+  done: boolean
+  nextAfterId: number
+}
+
+/** Publish selected ids (max 100), or with `all` every draft/review row that
+ * matches the filters, one batch per call: repeat with `afterId` =
+ * `nextAfterId` until `done`. A row the backend cannot publish is skipped. */
+export async function bulkPublishContent(
+  entity: string,
+  payload: {
+    ids?: number[]
+    all?: boolean
+    locale?: string
+    q?: string
+    afterId?: number
+  },
+): Promise<BulkPublishResult> {
+  return adminJson<BulkPublishResult>(`/content/${entity}/bulk-publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
