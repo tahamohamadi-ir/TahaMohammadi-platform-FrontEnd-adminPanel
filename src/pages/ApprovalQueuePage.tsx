@@ -59,7 +59,11 @@ export function ApprovalQueuePage() {
           <Table
             caption="Owner approval queue"
             columns={[
-              { key: 'contentId', header: 'Content ID' },
+              {
+                key: 'contentId',
+                header: 'Content ID',
+                render: (row) => <span dir="ltr">{row.contentId}</span>,
+              },
               { key: 'title', header: 'Title' },
               { key: 'locale', header: 'Locale' },
               { key: 'contentType', header: 'Type' },

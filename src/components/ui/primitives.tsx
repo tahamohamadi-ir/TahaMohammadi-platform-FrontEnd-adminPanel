@@ -108,6 +108,32 @@ function FieldShell({
   )
 }
 
+/** Text direction of a form control inside an RTL page. Codes, numbers, dates
+ * and identifiers always read left-to-right ("-76" must not become "76-");
+ * free text follows its own first strong character. */
+export type FieldDir = 'ltr' | 'rtl' | 'auto'
+const LTR_TYPES = new Set([
+  'number',
+  'date',
+  'datetime-local',
+  'time',
+  'email',
+  'url',
+  'tel',
+])
+const LTR_NAME = /(slug|key|url|path|uuid|id)$/i
+
+export function inferFieldDir(
+  type: string | undefined,
+  name: string,
+  explicit?: FieldDir,
+): FieldDir {
+  if (explicit) return explicit
+  if (type && LTR_TYPES.has(type)) return 'ltr'
+  if (LTR_NAME.test(name)) return 'ltr'
+  return 'auto'
+}
+
 interface TextFieldProps {
   id: string
   label: string
@@ -119,6 +145,7 @@ interface TextFieldProps {
   type?: string
   name?: string
   disabled?: boolean
+  dir?: FieldDir
 }
 
 export function TextField({ onChange, ...props }: TextFieldProps) {
@@ -130,6 +157,7 @@ export function TextField({ onChange, ...props }: TextFieldProps) {
           id={id}
           name={props.name ?? id}
           type={props.type ?? 'text'}
+          dir={inferFieldDir(props.type, props.name ?? id, props.dir)}
           defaultValue={props.defaultValue}
           value={props.value}
           disabled={props.disabled}
@@ -197,6 +225,7 @@ interface TextareaFieldProps {
   onChange?: (value: string) => void
   rows?: number
   name?: string
+  dir?: FieldDir
 }
 
 export function TextareaField(props: TextareaFieldProps) {
@@ -208,6 +237,7 @@ export function TextareaField(props: TextareaFieldProps) {
           id={id}
           name={props.name ?? id}
           rows={props.rows ?? 4}
+          dir={inferFieldDir(undefined, props.name ?? id, props.dir)}
           defaultValue={props.defaultValue}
           value={props.value}
           aria-invalid={invalid}

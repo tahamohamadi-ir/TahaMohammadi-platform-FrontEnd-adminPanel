@@ -369,6 +369,12 @@ describe('PU-25 component journeys with mocked HTTP (not live E2E)', () => {
     const objectiveInputs = screen.getAllByDisplayValue(
       'معماری مقیاس‌پذیر برای مدل‌های پایه.',
     )
-    expect(objectiveInputs[0]?.closest('[dir]')).toHaveAttribute('dir', 'rtl')
+    // The field follows its own script (dir=auto, so Persian reads RTL) and
+    // still sits inside an RTL container.
+    expect(objectiveInputs[0]).toHaveAttribute('dir', 'auto')
+    expect(objectiveInputs[0]?.parentElement?.closest('[dir]')).toHaveAttribute(
+      'dir',
+      'rtl',
+    )
   })
 })
