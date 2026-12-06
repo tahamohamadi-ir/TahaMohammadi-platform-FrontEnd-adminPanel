@@ -439,478 +439,486 @@ export function GraphEditPage() {
             </Notice>
           ) : null}
 
-          {/* Accessible Node Table & Keyboard Positioning (Drag Alternative) */}
-          <section aria-labelledby="nodes-table-title" className="mt-6">
-            <h2 id="nodes-table-title">Node table & keyboard positioning</h2>
-            <p className="muted">
-              Fully accessible tabular editor for node attributes and 2D/3D
-              positioning. Adjust coordinates directly via number inputs or
-              keyboard nudge buttons without mouse dragging.
-            </p>
+          {/* Every editor control below is inert unless this version is a draft. */}
+          <fieldset
+            disabled={data.status !== 'draft'}
+            className="m-0 min-w-0 border-0 p-0"
+          >
+            {/* Accessible Node Table & Keyboard Positioning (Drag Alternative) */}
+            <section aria-labelledby="nodes-table-title" className="mt-6">
+              <h2 id="nodes-table-title">Node table & keyboard positioning</h2>
+              <p className="muted">
+                Fully accessible tabular editor for node attributes and 2D/3D
+                positioning. Adjust coordinates directly via number inputs or
+                keyboard nudge buttons without mouse dragging.
+              </p>
 
-            <div
-              className="admin-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Nodes list"
+              <div
+                className="admin-table-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Nodes list"
+              >
+                <table className="admin-table">
+                  <caption className="admin-table__caption">
+                    Graph nodes
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">ID / Type</th>
+                      <th scope="col">Labels</th>
+                      <th scope="col">Coordinates (X, Y)</th>
+                      <th scope="col">Keyboard nudge</th>
+                      <th scope="col">Weight</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {current.nodes.map((node, index) => {
+                      const nodeId = String(node.id)
+                      const posX = Number(node.position?.x ?? 0)
+                      const posY = Number(node.position?.y ?? 0)
+                      return (
+                        <tr key={nodeId}>
+                          <td>
+                            <strong>{nodeId}</strong>
+                            <SelectField
+                              id={`node-type-${nodeId}`}
+                              label={`Type (${nodeId})`}
+                              value={String(node.type ?? '')}
+                              onChange={(value) =>
+                                updateNode(index, { type: value })
+                              }
+                              options={optionsWith(
+                                GRAPH_NODE_TYPES,
+                                String(node.type ?? ''),
+                              )}
+                            />
+                            <SelectField
+                              id={`node-color-${nodeId}`}
+                              label={`Color role (${nodeId})`}
+                              value={String(node.colorRole ?? '')}
+                              onChange={(value) =>
+                                updateNode(index, { colorRole: value })
+                              }
+                              options={optionsWith(
+                                GRAPH_COLOR_ROLES,
+                                String(node.colorRole ?? ''),
+                              )}
+                            />
+                          </td>
+                          <td>
+                            <TextField
+                              id={`node-label-${nodeId}`}
+                              label={`Label (${nodeId})`}
+                              value={String(node.label ?? '')}
+                              onChange={(value) =>
+                                updateNode(index, { label: value })
+                              }
+                            />
+                            <TextField
+                              id={`node-access-${nodeId}`}
+                              label={`Accessible label (${nodeId})`}
+                              value={String(node.accessibleLabel ?? '')}
+                              onChange={(value) =>
+                                updateNode(index, { accessibleLabel: value })
+                              }
+                            />
+                            <TextareaField
+                              id={`node-summary-${nodeId}`}
+                              label={`Summary (${nodeId})`}
+                              rows={2}
+                              value={String(node.summary ?? '')}
+                              onChange={(value) =>
+                                updateNode(index, { summary: value })
+                              }
+                            />
+                          </td>
+                          <td>
+                            <TextField
+                              id={`node-pos-x-${nodeId}`}
+                              label={`X (${nodeId})`}
+                              type="number"
+                              value={String(posX)}
+                              onChange={(value) =>
+                                updateNodePosition(index, Number(value), posY)
+                              }
+                            />
+                            <TextField
+                              id={`node-pos-y-${nodeId}`}
+                              label={`Y (${nodeId})`}
+                              type="number"
+                              value={String(posY)}
+                              onChange={(value) =>
+                                updateNodePosition(index, posX, Number(value))
+                              }
+                            />
+                          </td>
+                          <td>
+                            <div className="grid grid-cols-2 gap-1">
+                              <button
+                                type="button"
+                                className="admin-button admin-button--secondary"
+                                aria-label={`Nudge ${nodeId} left`}
+                                onClick={() => nudgeNode(index, -10, 0)}
+                              >
+                                ← Left
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-button admin-button--secondary"
+                                aria-label={`Nudge ${nodeId} right`}
+                                onClick={() => nudgeNode(index, 10, 0)}
+                              >
+                                → Right
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-button admin-button--secondary"
+                                aria-label={`Nudge ${nodeId} up`}
+                                onClick={() => nudgeNode(index, 0, -10)}
+                              >
+                                ↑ Up
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-button admin-button--secondary"
+                                aria-label={`Nudge ${nodeId} down`}
+                                onClick={() => nudgeNode(index, 0, 10)}
+                              >
+                                ↓ Down
+                              </button>
+                            </div>
+                          </td>
+                          <td>
+                            <TextField
+                              id={`node-weight-${nodeId}`}
+                              label={`Weight (${nodeId})`}
+                              type="number"
+                              value={String(node.weight ?? 1)}
+                              onChange={(value) =>
+                                updateNode(index, { weight: Number(value) })
+                              }
+                            />
+                          </td>
+                          <td>
+                            <div className="admin-actions admin-actions--tight flex-col items-stretch">
+                              <button
+                                type="button"
+                                className="admin-button admin-button--secondary"
+                                aria-label={`Add child to ${nodeId}`}
+                                onClick={() => openAddChild(node)}
+                              >
+                                Add child
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-button admin-button--secondary"
+                                aria-label={`Remove node ${nodeId}`}
+                                onClick={() => removeNode(index)}
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Add Node Form */}
+              <form onSubmit={handleAddNode} className="admin-filter-bar">
+                <TextField
+                  id="new-node-id"
+                  label="New Node ID"
+                  value={newNodeId}
+                  onChange={setNewNodeId}
+                />
+                <TextField
+                  id="new-node-label"
+                  label="Node Label"
+                  value={newNodeLabel}
+                  onChange={setNewNodeLabel}
+                />
+                <TextField
+                  id="new-node-access"
+                  label="Accessible Label"
+                  value={newNodeAccessibleLabel}
+                  onChange={setNewNodeAccessibleLabel}
+                />
+                <SelectField
+                  id="new-node-type"
+                  label="Node type"
+                  value={newNodeType}
+                  onChange={setNewNodeType}
+                  options={optionsWith(GRAPH_NODE_TYPES, newNodeType)}
+                />
+                <SelectField
+                  id="new-node-color"
+                  label="Node color role"
+                  value={newNodeColorRole}
+                  onChange={setNewNodeColorRole}
+                  options={optionsWith(GRAPH_COLOR_ROLES, newNodeColorRole)}
+                />
+                <TextareaField
+                  id="new-node-summary"
+                  label="Node summary"
+                  rows={2}
+                  value={newNodeSummary}
+                  onChange={setNewNodeSummary}
+                />
+                <button
+                  type="submit"
+                  className="admin-button admin-button--secondary"
+                >
+                  Add node
+                </button>
+              </form>
+            </section>
+
+            <Dialog
+              title={`Add a child under ${childParent ?? ''}`}
+              open={childParent !== null}
+              onClose={() => setChildParent(null)}
             >
-              <table className="admin-table">
-                <caption className="admin-table__caption">Graph nodes</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">ID / Type</th>
-                    <th scope="col">Labels</th>
-                    <th scope="col">Coordinates (X, Y)</th>
-                    <th scope="col">Keyboard nudge</th>
-                    <th scope="col">Weight</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {current.nodes.map((node, index) => {
-                    const nodeId = String(node.id)
-                    const posX = Number(node.position?.x ?? 0)
-                    const posY = Number(node.position?.y ?? 0)
-                    return (
-                      <tr key={nodeId}>
-                        <td>
-                          <strong>{nodeId}</strong>
-                          <SelectField
-                            id={`node-type-${nodeId}`}
-                            label={`Type (${nodeId})`}
-                            value={String(node.type ?? '')}
-                            onChange={(value) =>
-                              updateNode(index, { type: value })
-                            }
-                            options={optionsWith(
-                              GRAPH_NODE_TYPES,
-                              String(node.type ?? ''),
-                            )}
-                          />
-                          <SelectField
-                            id={`node-color-${nodeId}`}
-                            label={`Color role (${nodeId})`}
-                            value={String(node.colorRole ?? '')}
-                            onChange={(value) =>
-                              updateNode(index, { colorRole: value })
-                            }
-                            options={optionsWith(
-                              GRAPH_COLOR_ROLES,
-                              String(node.colorRole ?? ''),
-                            )}
-                          />
-                        </td>
-                        <td>
-                          <TextField
-                            id={`node-label-${nodeId}`}
-                            label={`Label (${nodeId})`}
-                            value={String(node.label ?? '')}
-                            onChange={(value) =>
-                              updateNode(index, { label: value })
-                            }
-                          />
-                          <TextField
-                            id={`node-access-${nodeId}`}
-                            label={`Accessible label (${nodeId})`}
-                            value={String(node.accessibleLabel ?? '')}
-                            onChange={(value) =>
-                              updateNode(index, { accessibleLabel: value })
-                            }
-                          />
-                          <TextareaField
-                            id={`node-summary-${nodeId}`}
-                            label={`Summary (${nodeId})`}
-                            rows={2}
-                            value={String(node.summary ?? '')}
-                            onChange={(value) =>
-                              updateNode(index, { summary: value })
-                            }
-                          />
-                        </td>
-                        <td>
-                          <TextField
-                            id={`node-pos-x-${nodeId}`}
-                            label={`X (${nodeId})`}
-                            type="number"
-                            value={String(posX)}
-                            onChange={(value) =>
-                              updateNodePosition(index, Number(value), posY)
-                            }
-                          />
-                          <TextField
-                            id={`node-pos-y-${nodeId}`}
-                            label={`Y (${nodeId})`}
-                            type="number"
-                            value={String(posY)}
-                            onChange={(value) =>
-                              updateNodePosition(index, posX, Number(value))
-                            }
-                          />
-                        </td>
-                        <td>
-                          <div className="grid grid-cols-2 gap-1">
+              <form noValidate onSubmit={handleAddChild}>
+                <p className="muted admin-small">
+                  Creates the node and an <code>includes</code> edge from{' '}
+                  <strong>{childParent}</strong> to it.
+                </p>
+                {childError ? (
+                  <p role="alert" className="form-error mb-3">
+                    {childError}
+                  </p>
+                ) : null}
+                <TextField
+                  id="child-node-id"
+                  label="Child ID"
+                  value={childId}
+                  onChange={setChildId}
+                />
+                <TextField
+                  id="child-node-label"
+                  label="Child label"
+                  value={childLabel}
+                  onChange={setChildLabel}
+                />
+                <SelectField
+                  id="child-node-type"
+                  label="Child type"
+                  value={childType}
+                  onChange={setChildType}
+                  options={optionsWith(GRAPH_NODE_TYPES, childType)}
+                />
+                <SelectField
+                  id="child-node-color"
+                  label="Child color role"
+                  value={childColorRole}
+                  onChange={setChildColorRole}
+                  options={optionsWith(GRAPH_COLOR_ROLES, childColorRole)}
+                />
+                <button type="submit" className="admin-button">
+                  Create child
+                </button>
+              </form>
+            </Dialog>
+
+            {/* Record Relation Validation & Management */}
+            <section aria-labelledby="related-title" className="admin-section">
+              <h2 id="related-title">Related records</h2>
+              <p className="muted">
+                Map graph nodes to published domain records (projects,
+                publications, research topics, etc.). The validator ensures each
+                referenced record exists and is publicly accessible.
+              </p>
+
+              <div
+                className="admin-table-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Related records list"
+              >
+                <table className="admin-table">
+                  <caption className="admin-table__caption">
+                    Node related records
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Node</th>
+                      <th scope="col">Target family</th>
+                      <th scope="col">Record ID / slug</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {current.nodes.flatMap((node) =>
+                      (node.relatedRecords ?? []).map((rel, rIdx) => (
+                        <tr key={`${node.id}-${rel.family}-${rel.id}-${rIdx}`}>
+                          <td>
+                            <strong>{node.id}</strong>
+                          </td>
+                          <td>
+                            <code>{rel.family}</code>
+                          </td>
+                          <td>{rel.id}</td>
+                          <td>
                             <button
                               type="button"
                               className="admin-button admin-button--secondary"
-                              aria-label={`Nudge ${nodeId} left`}
-                              onClick={() => nudgeNode(index, -10, 0)}
-                            >
-                              ← Left
-                            </button>
-                            <button
-                              type="button"
-                              className="admin-button admin-button--secondary"
-                              aria-label={`Nudge ${nodeId} right`}
-                              onClick={() => nudgeNode(index, 10, 0)}
-                            >
-                              → Right
-                            </button>
-                            <button
-                              type="button"
-                              className="admin-button admin-button--secondary"
-                              aria-label={`Nudge ${nodeId} up`}
-                              onClick={() => nudgeNode(index, 0, -10)}
-                            >
-                              ↑ Up
-                            </button>
-                            <button
-                              type="button"
-                              className="admin-button admin-button--secondary"
-                              aria-label={`Nudge ${nodeId} down`}
-                              onClick={() => nudgeNode(index, 0, 10)}
-                            >
-                              ↓ Down
-                            </button>
-                          </div>
-                        </td>
-                        <td>
-                          <TextField
-                            id={`node-weight-${nodeId}`}
-                            label={`Weight (${nodeId})`}
-                            type="number"
-                            value={String(node.weight ?? 1)}
-                            onChange={(value) =>
-                              updateNode(index, { weight: Number(value) })
-                            }
-                          />
-                        </td>
-                        <td>
-                          <div className="admin-actions admin-actions--tight flex-col items-stretch">
-                            <button
-                              type="button"
-                              className="admin-button admin-button--secondary"
-                              aria-label={`Add child to ${nodeId}`}
-                              onClick={() => openAddChild(node)}
-                            >
-                              Add child
-                            </button>
-                            <button
-                              type="button"
-                              className="admin-button admin-button--secondary"
-                              aria-label={`Remove node ${nodeId}`}
-                              onClick={() => removeNode(index)}
+                              onClick={() => removeRelatedRecord(node.id, rIdx)}
                             >
                               Remove
                             </button>
-                          </div>
+                          </td>
+                        </tr>
+                      )),
+                    )}
+                    {current.nodes.every(
+                      (n) => !(n.relatedRecords ?? []).length,
+                    ) ? (
+                      <tr>
+                        <td colSpan={4}>
+                          <EmptyState
+                            icon={LinkIcon}
+                            title="No related records configured."
+                            description="Attach a published record to a node with the form below."
+                            className="my-1 border-0 bg-transparent py-6"
+                          />
                         </td>
                       </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Add Node Form */}
-            <form onSubmit={handleAddNode} className="admin-filter-bar">
-              <TextField
-                id="new-node-id"
-                label="New Node ID"
-                value={newNodeId}
-                onChange={setNewNodeId}
-              />
-              <TextField
-                id="new-node-label"
-                label="Node Label"
-                value={newNodeLabel}
-                onChange={setNewNodeLabel}
-              />
-              <TextField
-                id="new-node-access"
-                label="Accessible Label"
-                value={newNodeAccessibleLabel}
-                onChange={setNewNodeAccessibleLabel}
-              />
-              <SelectField
-                id="new-node-type"
-                label="Node type"
-                value={newNodeType}
-                onChange={setNewNodeType}
-                options={optionsWith(GRAPH_NODE_TYPES, newNodeType)}
-              />
-              <SelectField
-                id="new-node-color"
-                label="Node color role"
-                value={newNodeColorRole}
-                onChange={setNewNodeColorRole}
-                options={optionsWith(GRAPH_COLOR_ROLES, newNodeColorRole)}
-              />
-              <TextareaField
-                id="new-node-summary"
-                label="Node summary"
-                rows={2}
-                value={newNodeSummary}
-                onChange={setNewNodeSummary}
-              />
-              <button
-                type="submit"
-                className="admin-button admin-button--secondary"
-              >
-                Add node
-              </button>
-            </form>
-          </section>
-
-          <Dialog
-            title={`Add a child under ${childParent ?? ''}`}
-            open={childParent !== null}
-            onClose={() => setChildParent(null)}
-          >
-            <form noValidate onSubmit={handleAddChild}>
-              <p className="muted admin-small">
-                Creates the node and an <code>includes</code> edge from{' '}
-                <strong>{childParent}</strong> to it.
-              </p>
-              {childError ? (
-                <p role="alert" className="form-error mb-3">
-                  {childError}
-                </p>
-              ) : null}
-              <TextField
-                id="child-node-id"
-                label="Child ID"
-                value={childId}
-                onChange={setChildId}
-              />
-              <TextField
-                id="child-node-label"
-                label="Child label"
-                value={childLabel}
-                onChange={setChildLabel}
-              />
-              <SelectField
-                id="child-node-type"
-                label="Child type"
-                value={childType}
-                onChange={setChildType}
-                options={optionsWith(GRAPH_NODE_TYPES, childType)}
-              />
-              <SelectField
-                id="child-node-color"
-                label="Child color role"
-                value={childColorRole}
-                onChange={setChildColorRole}
-                options={optionsWith(GRAPH_COLOR_ROLES, childColorRole)}
-              />
-              <button type="submit" className="admin-button">
-                Create child
-              </button>
-            </form>
-          </Dialog>
-
-          {/* Record Relation Validation & Management */}
-          <section aria-labelledby="related-title" className="admin-section">
-            <h2 id="related-title">Related records</h2>
-            <p className="muted">
-              Map graph nodes to published domain records (projects,
-              publications, research topics, etc.). The validator ensures each
-              referenced record exists and is publicly accessible.
-            </p>
-
-            <div
-              className="admin-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Related records list"
-            >
-              <table className="admin-table">
-                <caption className="admin-table__caption">
-                  Node related records
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Node</th>
-                    <th scope="col">Target family</th>
-                    <th scope="col">Record ID / slug</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {current.nodes.flatMap((node) =>
-                    (node.relatedRecords ?? []).map((rel, rIdx) => (
-                      <tr key={`${node.id}-${rel.family}-${rel.id}-${rIdx}`}>
-                        <td>
-                          <strong>{node.id}</strong>
-                        </td>
-                        <td>
-                          <code>{rel.family}</code>
-                        </td>
-                        <td>{rel.id}</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="admin-button admin-button--secondary"
-                            onClick={() => removeRelatedRecord(node.id, rIdx)}
-                          >
-                            Remove
-                          </button>
-                        </td>
-                      </tr>
-                    )),
-                  )}
-                  {current.nodes.every(
-                    (n) => !(n.relatedRecords ?? []).length,
-                  ) ? (
-                    <tr>
-                      <td colSpan={4}>
-                        <EmptyState
-                          icon={LinkIcon}
-                          title="No related records configured."
-                          description="Attach a published record to a node with the form below."
-                          className="my-1 border-0 bg-transparent py-6"
-                        />
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Add Related Record Form */}
-            {current.nodes.length > 0 ? (
-              <div className="admin-panel">
-                <h3>Add related record</h3>
-                <div className="admin-filter-bar">
-                  <SelectField
-                    id="related-node-select"
-                    label="Select node"
-                    value={activeNodeForRelated}
-                    onChange={setSelectedNodeForRecord}
-                    options={current.nodes.map((n) => ({
-                      value: n.id,
-                      label: `${n.id} (${String(n.label ?? '')})`,
-                    }))}
-                  />
-                  <SelectField
-                    id="related-family-select"
-                    label="Record family"
-                    value={relatedFamily}
-                    onChange={setRelatedFamily}
-                    options={GRAPH_RELATED_FAMILIES.map((f) => ({
-                      value: f,
-                      label: f,
-                    }))}
-                  />
-                  <TextField
-                    id="related-record-id"
-                    label="Record ID or slug"
-                    value={relatedRecordId}
-                    onChange={setRelatedRecordId}
-                  />
-                  <button
-                    type="button"
-                    className="admin-button admin-button--secondary"
-                    aria-label={`Add related record to ${activeNodeForRelated}`}
-                    onClick={() =>
-                      addRelatedRecord(
-                        activeNodeForRelated,
-                        relatedFamily,
-                        relatedRecordId,
-                      )
-                    }
-                  >
-                    Add related record to {activeNodeForRelated}
-                  </button>
-                </div>
+                    ) : null}
+                  </tbody>
+                </table>
               </div>
-            ) : null}
-          </section>
 
-          {/* Edges & Relations */}
-          <section aria-labelledby="edges-title" className="admin-section">
-            <h2 id="edges-title">Edges</h2>
-            <ul>
-              {current.edges.map((edge, index) => {
-                const edgeId = String(edge.id ?? index)
-                return (
-                  <li key={edgeId} className="mb-2">
-                    {String(edge.source)}→{String(edge.target)}{' '}
-                    <span className="muted">
-                      ({String(edge.relationType ?? 'relates')})
-                    </span>{' '}
+              {/* Add Related Record Form */}
+              {current.nodes.length > 0 ? (
+                <div className="admin-panel">
+                  <h3>Add related record</h3>
+                  <div className="admin-filter-bar">
+                    <SelectField
+                      id="related-node-select"
+                      label="Select node"
+                      value={activeNodeForRelated}
+                      onChange={setSelectedNodeForRecord}
+                      options={current.nodes.map((n) => ({
+                        value: n.id,
+                        label: `${n.id} (${String(n.label ?? '')})`,
+                      }))}
+                    />
+                    <SelectField
+                      id="related-family-select"
+                      label="Record family"
+                      value={relatedFamily}
+                      onChange={setRelatedFamily}
+                      options={GRAPH_RELATED_FAMILIES.map((f) => ({
+                        value: f,
+                        label: f,
+                      }))}
+                    />
+                    <TextField
+                      id="related-record-id"
+                      label="Record ID or slug"
+                      value={relatedRecordId}
+                      onChange={setRelatedRecordId}
+                    />
                     <button
                       type="button"
                       className="admin-button admin-button--secondary"
-                      onClick={() => addReverseEdge(edge)}
+                      aria-label={`Add related record to ${activeNodeForRelated}`}
+                      onClick={() =>
+                        addRelatedRecord(
+                          activeNodeForRelated,
+                          relatedFamily,
+                          relatedRecordId,
+                        )
+                      }
                     >
-                      Add reverse direction
-                    </button>{' '}
-                    <button
-                      type="button"
-                      className="admin-button admin-button--secondary"
-                      onClick={() => removeEdge(index)}
-                    >
-                      Remove
+                      Add related record to {activeNodeForRelated}
                     </button>
+                  </div>
+                </div>
+              ) : null}
+            </section>
+
+            {/* Edges & Relations */}
+            <section aria-labelledby="edges-title" className="admin-section">
+              <h2 id="edges-title">Edges</h2>
+              <ul>
+                {current.edges.map((edge, index) => {
+                  const edgeId = String(edge.id ?? index)
+                  return (
+                    <li key={edgeId} className="mb-2">
+                      {String(edge.source)}→{String(edge.target)}{' '}
+                      <span className="muted">
+                        ({String(edge.relationType ?? 'relates')})
+                      </span>{' '}
+                      <button
+                        type="button"
+                        className="admin-button admin-button--secondary"
+                        onClick={() => addReverseEdge(edge)}
+                      >
+                        Add reverse direction
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="admin-button admin-button--secondary"
+                        onClick={() => removeEdge(index)}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              <form onSubmit={handleAddEdge} className="admin-filter-bar">
+                <TextField
+                  id="new-edge-source"
+                  label="Source node ID"
+                  value={newEdgeSource}
+                  onChange={setNewEdgeSource}
+                />
+                <TextField
+                  id="new-edge-target"
+                  label="Target node ID"
+                  value={newEdgeTarget}
+                  onChange={setNewEdgeTarget}
+                />
+                <SelectField
+                  id="new-edge-relation"
+                  label="Relation type"
+                  value={newEdgeRelation}
+                  onChange={setNewEdgeRelation}
+                  options={GRAPH_RELATION_TYPES.map((r) => ({
+                    value: r,
+                    label: r,
+                  }))}
+                />
+                <button
+                  type="submit"
+                  className="admin-button admin-button--secondary"
+                >
+                  Add edge
+                </button>
+              </form>
+            </section>
+
+            {/* Groups */}
+            <section aria-labelledby="groups-title" className="admin-section">
+              <h2 id="groups-title">Groups</h2>
+              <ul>
+                {current.groups.map((group, index) => (
+                  <li key={index}>
+                    <strong>{String(group.name)}</strong>:{' '}
+                    {(group.nodeIds as string[] | undefined)?.join(', ')}
                   </li>
-                )
-              })}
-            </ul>
-
-            <form onSubmit={handleAddEdge} className="admin-filter-bar">
-              <TextField
-                id="new-edge-source"
-                label="Source node ID"
-                value={newEdgeSource}
-                onChange={setNewEdgeSource}
-              />
-              <TextField
-                id="new-edge-target"
-                label="Target node ID"
-                value={newEdgeTarget}
-                onChange={setNewEdgeTarget}
-              />
-              <SelectField
-                id="new-edge-relation"
-                label="Relation type"
-                value={newEdgeRelation}
-                onChange={setNewEdgeRelation}
-                options={GRAPH_RELATION_TYPES.map((r) => ({
-                  value: r,
-                  label: r,
-                }))}
-              />
-              <button
-                type="submit"
-                className="admin-button admin-button--secondary"
-              >
-                Add edge
-              </button>
-            </form>
-          </section>
-
-          {/* Groups */}
-          <section aria-labelledby="groups-title" className="admin-section">
-            <h2 id="groups-title">Groups</h2>
-            <ul>
-              {current.groups.map((group, index) => (
-                <li key={index}>
-                  <strong>{String(group.name)}</strong>:{' '}
-                  {(group.nodeIds as string[] | undefined)?.join(', ')}
-                </li>
-              ))}
-            </ul>
-          </section>
+                ))}
+              </ul>
+            </section>
+          </fieldset>
 
           {/* Save & Activate Actions */}
           <p className="admin-actions mt-8">
