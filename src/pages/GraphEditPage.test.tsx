@@ -392,3 +392,30 @@ describe('GraphEditPage hierarchical Home graph', () => {
     expect(screen.queryByText(/impact→research/i)).not.toBeInTheDocument()
   })
 })
+
+describe('GraphEditPage read-only version', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('disables every editor control when the version is not a draft', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.includes('/auth/me')) return Promise.resolve(jsonResponse(ME))
+        return Promise.resolve(jsonResponse({ ...DETAIL, status: 'active' }))
+      }),
+    )
+    renderEdit()
+    const label = await screen.findByDisplayValue('Human impact')
+    expect(label).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Add child to impact' }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Remove node impact' }),
+    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save payload' })).toBeDisabled()
+  })
+})

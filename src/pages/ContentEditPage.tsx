@@ -334,6 +334,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
         {isEdit && data ? (
           <aside className="min-w-0" aria-label="Publishing and history">
             <LifecycleSection
+              currentStatus={data.status}
               busy={busy}
               approvalBlocked={approvalBlocked}
               onTransition={runTransition}

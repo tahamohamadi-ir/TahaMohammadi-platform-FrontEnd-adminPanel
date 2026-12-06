@@ -340,6 +340,9 @@ describe('ContentEditPage (ADMIN-160/170)', () => {
     stubDefault()
     renderEdit('/content/article/7')
     fireEvent.click(await screen.findByRole('button', { name: /^archive$/i }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: /confirm archive/i }),
+    )
     await waitFor(() => {
       const transitionCall = vi
         .mocked(fetch)
