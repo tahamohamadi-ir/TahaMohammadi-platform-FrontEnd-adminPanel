@@ -109,7 +109,9 @@ describe('MembersPage', () => {
 
     wrap(<MembersPage />)
 
-    expect(await screen.findByRole('link', { name: 'Reader' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: 'Reader' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('reader@example.com')).toBeInTheDocument()
     // 'Active' is also a stat-card label, so assert the row's own cell.
     expect(screen.getByRole('cell', { name: 'Active' })).toBeInTheDocument()
@@ -135,7 +137,9 @@ describe('MembersPage', () => {
 
     wrap(<MembersPage />)
 
-    expect(await screen.findByText('Members could not be loaded')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Members could not be loaded'),
+    ).toBeInTheDocument()
   })
 })
 
@@ -148,14 +152,18 @@ describe('MemberDetailPage', () => {
   it('shows the account facts and the projected enrollment', async () => {
     wrap(<MemberDetailPage />, '/members/7')
 
-    expect(await screen.findByRole('heading', { name: 'Reader' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Reader' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Linear algebra (fa)')).toBeInTheDocument()
     expect(screen.getByText('4/10 · 40%')).toBeInTheDocument()
     expect(screen.getByText(/320 XP/)).toBeInTheDocument()
   })
 
   it('keeps closing an account behind typing the member’s address', async () => {
-    const anonymize = vi.spyOn(membersApi, 'anonymizeMember').mockResolvedValue()
+    const anonymize = vi
+      .spyOn(membersApi, 'anonymizeMember')
+      .mockResolvedValue()
     wrap(<MemberDetailPage />, '/members/7')
     await screen.findByRole('heading', { name: 'Reader' })
 
@@ -176,7 +184,10 @@ describe('MemberDetailPage', () => {
   it('suspends through the state control and reports it', async () => {
     const update = vi
       .spyOn(membersApi, 'updateMember')
-      .mockResolvedValue({ ...DETAIL, account: { ...DETAIL.account, state: 'suspended' } })
+      .mockResolvedValue({
+        ...DETAIL,
+        account: { ...DETAIL.account, state: 'suspended' },
+      })
     wrap(<MemberDetailPage />, '/members/7')
     await screen.findByRole('heading', { name: 'Reader' })
 
@@ -187,18 +198,26 @@ describe('MemberDetailPage', () => {
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith(7, { state: 'suspended' }),
     )
-    expect(await screen.findByText('State changed to suspended.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('State changed to suspended.'),
+    ).toBeInTheDocument()
   })
 
   it('does not offer closing for an account that is already closed', async () => {
     vi.spyOn(membersApi, 'fetchMember').mockResolvedValue({
       ...DETAIL,
-      account: { ...DETAIL.account, state: 'closed', closedAt: '2026-12-02T10:00:00Z' },
+      account: {
+        ...DETAIL.account,
+        state: 'closed',
+        closedAt: '2026-12-02T10:00:00Z',
+      },
     })
 
     wrap(<MemberDetailPage />, '/members/7')
     await screen.findByText('This account is closed')
 
-    expect(screen.queryByRole('button', { name: 'Close and anonymize' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Close and anonymize' }),
+    ).toBeNull()
   })
 })

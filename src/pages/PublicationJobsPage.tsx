@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { DateText } from '@/components/ui/DateText'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { Notice, SelectField } from '@/components/ui/primitives'
@@ -205,9 +207,7 @@ export function PublicationJobsPage() {
                       ) : null}
                     </td>
                     <td>
-                      <span className={`badge badge--${job.state}`}>
-                        {job.state}
-                      </span>
+                      <StatusBadge status={job.state} />
                     </td>
                     <td>{job.locale ?? 'all'}</td>
                     <td>
@@ -262,12 +262,12 @@ export function PublicationJobsPage() {
                     <td>
                       <div className="text-xs">
                         <div>
-                          Created: {new Date(job.createdAt).toLocaleString()}
+                          Created: <DateText value={job.createdAt} withTime />
                         </div>
                         {job.finishedAt ? (
                           <div>
                             Finished:{' '}
-                            {new Date(job.finishedAt).toLocaleString()}
+                            <DateText value={job.finishedAt} withTime />
                           </div>
                         ) : null}
                       </div>

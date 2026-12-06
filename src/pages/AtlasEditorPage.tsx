@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EyeIcon, NetworkIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
@@ -176,9 +177,7 @@ export function AtlasEditorPage() {
               <span className="font-semibold">
                 {version.label || `Version ${id}`}
               </span>
-              <span className={`badge badge--${version.status}`}>
-                {version.status}
-              </span>
+              <StatusBadge status={version.status} />
               <span className="muted">Revision {revision}</span>
             </p>
           ) : null}

@@ -71,7 +71,9 @@ describe('SignInPage', () => {
     await submitCredentials()
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Invalid credentials.')
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Invalid credentials.',
+      )
     })
     expect(screen.getByRole('alert')).not.toHaveTextContent(
       /authenticator or recovery code/i,
@@ -82,7 +84,9 @@ describe('SignInPage', () => {
     stubFailedLogin('Invalid credentials.')
     renderSignIn()
 
-    expect(screen.queryByLabelText(/authenticator or recovery code/i)).toBeNull()
+    expect(
+      screen.queryByLabelText(/authenticator or recovery code/i),
+    ).toBeNull()
     await submitCredentials()
 
     await waitFor(() => {

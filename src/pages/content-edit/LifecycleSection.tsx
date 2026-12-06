@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Dialog, Notice, TextField } from '@/components/ui/primitives'
 import { canTransition } from '@/pages/content-edit/lifecycle-transitions'
 
@@ -35,10 +36,7 @@ export function LifecycleSection({
     <section aria-labelledby="lifecycle-title" className="admin-panel">
       <h2 id="lifecycle-title">Lifecycle</h2>
       <p>
-        Current status:{' '}
-        <strong className={`badge badge--${currentStatus}`}>
-          {currentStatus}
-        </strong>
+        Current status: <StatusBadge status={currentStatus} />
       </p>
       <p className="muted">
         Transitions are validated by the backend; failures are shown here.

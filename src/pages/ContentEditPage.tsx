@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { DateText } from '@/components/ui/DateText'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import {
@@ -249,11 +251,13 @@ export function ContentEditPage({ entity }: { entity: string }) {
 
       {data ? (
         <p className="admin-meta">
-          Status:{' '}
-          <strong className={`badge badge--${data.status}`}>
-            {data.status}
-          </strong>
-          {data.publishedAt ? ` · published ${data.publishedAt}` : ''}
+          Status: <StatusBadge status={data.status} />
+          {data.publishedAt ? (
+            <>
+              {' · published '}
+              <DateText value={data.publishedAt} withTime />
+            </>
+          ) : null}
           {data.approvalState ? ` · approval: ${data.approvalState}` : ''}
         </p>
       ) : null}
