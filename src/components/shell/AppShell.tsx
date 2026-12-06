@@ -21,6 +21,7 @@ import {
 } from '@/components/Nav'
 import { Button } from '@/components/ui/button'
 import { DialogRoot, DialogTitle, SheetContent } from '@/components/ui/dialog'
+import { SiteBuildBanner } from '@/components/shell/SiteBuildBanner'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import {
@@ -346,6 +347,7 @@ export function AppShell() {
             ) : null}
           </div>
         </header>
+        <SiteBuildBanner />
         <div
           id="admin-content"
           tabIndex={-1}

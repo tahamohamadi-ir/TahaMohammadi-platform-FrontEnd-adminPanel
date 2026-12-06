@@ -29,6 +29,12 @@ export interface PublicationJobListOut {
   items: PublicationJobOut[]
 }
 
+const PAGE_SIZE = 25
+
+function shortId(id: string) {
+  return id.length > 12 ? id.slice(0, 8) : id
+}
+
 /** Publication jobs monitor (PU-12-jobs, §I06).
  * Distinguishes CMS data saves from asynchronous site deployments.
  * Surfaces pending removals, safe error codes, and idempotent retry. */
@@ -36,15 +42,24 @@ export function PublicationJobsPage() {
   const queryClient = useQueryClient()
   const [stateFilter, setStateFilter] = useState<string>('all')
   const [localeFilter, setLocaleFilter] = useState<string>('all')
+  const [page, setPage] = useState(1)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const queryKey = ['publication-jobs', stateFilter, localeFilter] as const
+  const queryKey = [
+    'publication-jobs',
+    stateFilter,
+    localeFilter,
+    page,
+  ] as const
 
   const jobsQuery = useQuery({
     queryKey,
     queryFn: async () => {
-      const params = new URLSearchParams({ page: '1', page_size: '50' })
+      const params = new URLSearchParams({
+        page: String(page),
+        page_size: String(PAGE_SIZE),
+      })
       if (stateFilter !== 'all') params.set('state', stateFilter)
       if (localeFilter !== 'all') params.set('locale', localeFilter)
       return adminJson<PublicationJobListOut>(
@@ -114,7 +129,10 @@ export function PublicationJobsPage() {
           id="state-filter"
           label="Filter by state"
           value={stateFilter}
-          onChange={setStateFilter}
+          onChange={(value) => {
+            setStateFilter(value)
+            setPage(1)
+          }}
           options={[
             { value: 'all', label: 'All states' },
             { value: 'queued', label: 'Queued' },
@@ -127,7 +145,10 @@ export function PublicationJobsPage() {
           id="locale-filter"
           label="Filter by locale"
           value={localeFilter}
-          onChange={setLocaleFilter}
+          onChange={(value) => {
+            setLocaleFilter(value)
+            setPage(1)
+          }}
           options={[
             { value: 'all', label: 'All locales' },
             { value: 'en', label: 'English (en)' },
@@ -199,7 +220,7 @@ export function PublicationJobsPage() {
                 jobsQuery.data.items.map((job) => (
                   <tr key={job.id}>
                     <td>
-                      <code>{job.id}</code>
+                      <code title={job.id}>{shortId(job.id)}</code>
                       {job.errorCode ? (
                         <div className="admin-small mt-1 text-destructive">
                           Error: <strong>{job.errorCode}</strong>
@@ -224,28 +245,28 @@ export function PublicationJobsPage() {
                     </td>
                     <td>
                       {job.affectedPaths.length > 0 ? (
-                        <div>
-                          <small>Affected ({job.affectedPaths.length}):</small>
-                          <ul className="admin-small m-0 ps-5">
-                            {job.affectedPaths.slice(0, 3).map((p) => (
+                        <details>
+                          <summary>
+                            Affected ({job.affectedPaths.length})
+                          </summary>
+                          <ul className="admin-small m-0 ps-5" dir="ltr">
+                            {job.affectedPaths.map((p) => (
                               <li key={p}>{p}</li>
                             ))}
-                            {job.affectedPaths.length > 3 ? <li>…</li> : null}
                           </ul>
-                        </div>
+                        </details>
                       ) : null}
                       {job.revokedPaths.length > 0 ? (
-                        <div className="mt-1">
-                          <small className="text-destructive">
-                            Revoked ({job.revokedPaths.length}):
-                          </small>
-                          <ul className="admin-small m-0 ps-5">
-                            {job.revokedPaths.slice(0, 3).map((p) => (
+                        <details className="mt-1">
+                          <summary className="text-destructive">
+                            Revoked ({job.revokedPaths.length})
+                          </summary>
+                          <ul className="admin-small m-0 ps-5" dir="ltr">
+                            {job.revokedPaths.map((p) => (
                               <li key={p}>{p}</li>
                             ))}
-                            {job.revokedPaths.length > 3 ? <li>…</li> : null}
                           </ul>
-                        </div>
+                        </details>
                       ) : null}
                     </td>
                     <td>
@@ -292,6 +313,31 @@ export function PublicationJobsPage() {
               )}
             </tbody>
           </table>
+          <nav
+            className="mt-3 flex items-center gap-3"
+            aria-label="Publication jobs pages"
+          >
+            <button
+              type="button"
+              className="admin-button admin-button--secondary"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </button>
+            <span>
+              Page {page} of{' '}
+              {Math.max(1, Math.ceil(jobsQuery.data.count / PAGE_SIZE))}
+            </span>
+            <button
+              type="button"
+              className="admin-button admin-button--secondary"
+              disabled={page * PAGE_SIZE >= jobsQuery.data.count}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </button>
+          </nav>
         </div>
       ) : null}
     </main>
