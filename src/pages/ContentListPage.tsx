@@ -13,7 +13,7 @@ import {
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useContentList } from '@/lib/api/hooks/useContent'
 import { AdminApiError } from '@/lib/api/auth'
-import { bulkArchiveContent } from '@/lib/api/content'
+import { bulkArchiveContent, bulkPublishContent } from '@/lib/api/content'
 import { CONTENT_STATUSES } from '@/lib/api/content'
 import { LoadingState } from '@/components/ui/states'
 
@@ -52,6 +52,9 @@ export function ContentListPage({ entity }: { entity: string }) {
   const [bulkMessage, setBulkMessage] = useState<string | null>(null)
   const [bulkError, setBulkError] = useState<string | null>(null)
   const [bulkPending, setBulkPending] = useState(false)
+  const [confirmPublish, setConfirmPublish] = useState<
+    null | 'selected' | 'all'
+  >(null)
   const list = useContentList(entity, {
     locale: locale || undefined,
     status: status || undefined,
@@ -72,6 +75,62 @@ export function ContentListPage({ entity }: { entity: string }) {
         ? [...new Set([...current, id])]
         : current.filter((at) => at !== id),
     )
+  }
+
+  async function handlePublish(mode: 'selected' | 'all') {
+    setBulkError(null)
+    setBulkMessage(null)
+    setBulkPending(true)
+    let published = 0
+    let skipped = 0
+    try {
+      if (mode === 'selected') {
+        for (let at = 0; at < selected.length; at += 100) {
+          const result = await bulkPublishContent(entity, {
+            ids: selected.slice(at, at + 100),
+          })
+          published += result.published
+          skipped += result.skipped
+        }
+      } else {
+        let afterId = 0
+        for (;;) {
+          const result = await bulkPublishContent(entity, {
+            all: true,
+            locale: locale || undefined,
+            q: q || undefined,
+            afterId,
+          })
+          published += result.published
+          skipped += result.skipped
+          setBulkMessage(`Publishing… ${published} published so far.`)
+          if (result.done) break
+          afterId = result.nextAfterId
+        }
+      }
+      setBulkMessage(
+        `Published ${published}; skipped ${skipped}${
+          skipped > 0
+            ? ' (not publishable: approval needed or invalid state)'
+            : ''
+        }.`,
+      )
+      setSelected([])
+    } catch (caught) {
+      setBulkMessage(null)
+      setBulkError(
+        (caught instanceof AdminApiError
+          ? caught.message
+          : 'Bulk publish failed. Try again.') +
+          (published > 0
+            ? ` ${published} were published before the error.`
+            : ''),
+      )
+    } finally {
+      setConfirmPublish(null)
+      setBulkPending(false)
+      void list.refetch()
+    }
   }
 
   async function handleBulkArchive() {
@@ -165,22 +224,62 @@ export function ContentListPage({ entity }: { entity: string }) {
 
       {bulkMessage ? <p role="status">{bulkMessage}</p> : null}
       {bulkError ? (
-        <Notice tone="error" title="Bulk archive failed">
+        <Notice tone="error" title="Bulk action failed">
           {bulkError}
         </Notice>
       ) : null}
-      {bulkEnabled && data ? (
-        <p>
+      {!list.error ? (
+        <p className="flex flex-wrap items-center gap-2">
+          {data ? (
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                aria-label="Select all rows on this page"
+                checked={
+                  data.items.length > 0 &&
+                  data.items.every((row) => selected.includes(row.id))
+                }
+                onChange={(event) => {
+                  const ids = data.items.map((row) => row.id)
+                  setSelected((current) =>
+                    event.currentTarget.checked
+                      ? [...new Set([...current, ...ids])]
+                      : current.filter((at) => !ids.includes(at)),
+                  )
+                }}
+              />
+              Select page
+            </label>
+          ) : null}
           <button
             type="button"
             className="admin-button"
             disabled={selected.length === 0 || bulkPending}
-            onClick={() => setConfirmBulk(true)}
+            onClick={() => setConfirmPublish('selected')}
           >
-            Archive selected ({selected.length})
+            Publish selected ({selected.length})
           </button>
+          <button
+            type="button"
+            className="admin-button admin-button--secondary"
+            disabled={bulkPending}
+            onClick={() => setConfirmPublish('all')}
+          >
+            Publish all drafts
+          </button>
+          {bulkEnabled ? (
+            <button
+              type="button"
+              className="admin-button admin-button--secondary"
+              disabled={selected.length === 0 || bulkPending}
+              onClick={() => setConfirmBulk(true)}
+            >
+              Archive selected ({selected.length})
+            </button>
+          ) : null}
         </p>
-      ) : data ? (
+      ) : null}
+      {!bulkEnabled && data ? (
         <p className="muted">
           Bulk archive is disabled on the server (FEATURE_ADMIN_BULK_ARCHIVE);
           archive rows individually.
@@ -192,24 +291,20 @@ export function ContentListPage({ entity }: { entity: string }) {
           <Table
             caption={`${entityLabel(entity)} rows`}
             columns={[
-              ...(bulkEnabled
-                ? [
-                    {
-                      key: 'select',
-                      header: 'Select',
-                      render: (row: { id: number }) => (
-                        <input
-                          type="checkbox"
-                          aria-label={`Select row ${row.id}`}
-                          checked={selected.includes(row.id)}
-                          onChange={(event) =>
-                            toggleSelected(row.id, event.currentTarget.checked)
-                          }
-                        />
-                      ),
-                    },
-                  ]
-                : []),
+              {
+                key: 'select',
+                header: 'Select',
+                render: (row: { id: number }) => (
+                  <input
+                    type="checkbox"
+                    aria-label={`Select row ${row.id}`}
+                    checked={selected.includes(row.id)}
+                    onChange={(event) =>
+                      toggleSelected(row.id, event.currentTarget.checked)
+                    }
+                  />
+                ),
+              },
               {
                 key: 'title',
                 header: 'Title',
@@ -262,6 +357,32 @@ export function ContentListPage({ entity }: { entity: string }) {
           </div>
         </>
       ) : null}
+
+      <Dialog
+        title={
+          confirmPublish === 'all'
+            ? 'Publish all drafts?'
+            : 'Publish selected rows?'
+        }
+        open={confirmPublish !== null}
+        onClose={() => setConfirmPublish(null)}
+      >
+        <p>
+          {confirmPublish === 'all'
+            ? `Every draft and review ${entityLabel(entity).toLowerCase()} row${
+                locale ? ` in ${locale}` : ''
+              }${q ? ` matching "${q}"` : ''} will be published, across all pages. Rows that need owner approval are skipped and reported.`
+            : `${selected.length} row(s) will be published. Rows that need owner approval or are in a state that cannot publish are skipped and reported.`}
+        </p>
+        <button
+          type="button"
+          className="admin-button"
+          disabled={bulkPending}
+          onClick={() => confirmPublish && void handlePublish(confirmPublish)}
+        >
+          {bulkPending ? 'Publishing…' : 'Confirm publish'}
+        </button>
+      </Dialog>
 
       <Dialog
         title="Archive selected rows?"

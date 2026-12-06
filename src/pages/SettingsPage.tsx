@@ -2,6 +2,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useSiteSettings } from '@/lib/api/hooks/useSiteSettings'
 import { LocalizedSettingsSection } from '@/pages/settings/LocalizedSettingsSection'
 import { ProfileSection } from '@/pages/settings/ProfileSection'
+import { SecuritySection } from '@/pages/settings/SecuritySection'
 import { SeedPolicySection } from '@/pages/settings/SeedPolicySection'
 import { SiteSettingsSection } from '@/pages/settings/SiteSettingsSection'
 
@@ -21,8 +22,10 @@ export function SettingsPage() {
         <a href="#settings-form-title">Site settings</a>
         <a href="#localized-settings-title">Localized settings</a>
         <a href="#profile-title">Profile</a>
+        <a href="#security-title">Security</a>
       </nav>
       <ProfileSection user={user} />
+      <SecuritySection />
       <SeedPolicySection seedPolicy={settings.data?.seedPolicy} />
       <SiteSettingsSection settings={settings} />
       <LocalizedSettingsSection />
