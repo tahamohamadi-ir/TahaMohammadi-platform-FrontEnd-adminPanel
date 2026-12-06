@@ -184,6 +184,7 @@ interface SelectFieldProps {
   name?: string
   value?: string
   onChange?: (value: string) => void
+  disabled?: boolean
 }
 
 export function SelectField(props: SelectFieldProps) {
@@ -196,6 +197,7 @@ export function SelectField(props: SelectFieldProps) {
           name={props.name ?? id}
           defaultValue={props.defaultValue}
           value={props.value}
+          disabled={props.disabled}
           aria-invalid={invalid}
           aria-describedby={describedBy}
           onChange={

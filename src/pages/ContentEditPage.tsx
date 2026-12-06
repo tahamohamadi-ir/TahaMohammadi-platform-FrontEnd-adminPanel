@@ -35,6 +35,7 @@ import {
 import { RepoSourceNote } from '@/components/learning/RepoSourceNote'
 import { StorySection } from '@/pages/content-edit/StorySection'
 import { entityLabel } from '@/pages/ContentListPage'
+import { familyEditorKeys } from '@/components/editor/family-keys'
 
 /** Content create/edit (ADMIN-160/170). Create POSTs once; edit PUTs with
  * If-Match updatedAt. Lifecycle transitions always go through the dedicated
@@ -60,6 +61,18 @@ export function ContentEditPage({ entity }: { entity: string }) {
 
   const data = isEdit && detail.isSuccess ? detail.data : undefined
   const entityFields = schema.data?.entities[entity]?.fields ?? []
+  // Once a record exists its family editor owns the fields it renders, and the
+  // story panel owns storyId; show only what neither covers so each field
+  // appears (and saves) once. Creating a record has no family editor yet.
+  const ownedKeys = familyEditorKeys(entity)
+  const formFields =
+    isEdit && data
+      ? entityFields.filter(
+          (spec) =>
+            !ownedKeys.has(spec.key) &&
+            !(spec.key === 'storyId' && entitySupportsStory(entity)),
+        )
+      : entityFields
   const approvalBlocked =
     data?.approvalState != null && data.approvalState !== 'approved'
   const revisions = useContentRevisions(entity, idFromRoute ?? 0)
@@ -287,7 +300,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
                 options={metadataStatusOptions(data?.status)}
               />
 
-              {entityFields.map((spec) => (
+              {formFields.map((spec) => (
                 <SchemaField
                   key={spec.key}
                   spec={spec}

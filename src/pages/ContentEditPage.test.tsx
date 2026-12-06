@@ -29,7 +29,7 @@ const SCHEMA = {
       entity: 'article',
       fields: [
         { key: 'excerpt', label: 'Excerpt', type: 'textarea' },
-        { key: 'featuredMediaId', label: 'Featured media', type: 'media' },
+        { key: 'featuredImageId', label: 'Featured Image Id', type: 'media' },
       ],
     },
   },
@@ -261,20 +261,30 @@ describe('ContentEditPage (ADMIN-160/170)', () => {
     })
   })
 
-  it('renders schema-driven fields with a media picker for media fields', async () => {
+  it('shows each field once: the family editor owns what it renders', async () => {
     stubDefault()
     renderEdit('/content/article/7')
-    // Scoped to the metadata form: the PU-10 article section renders its own
-    // excerpt control outside this form.
     const title = await screen.findByLabelText(/^title$/i)
     const form = title.closest('form')!
-    expect(await within(form).findByLabelText(/^excerpt$/i)).toBeInTheDocument()
-    const mediaSelect = within(form).getByLabelText(/featured media/i)
+    // Excerpt lives only in the article editor, not duplicated in the
+    // metadata form.
+    expect(await screen.findAllByLabelText(/^excerpt$/i)).toHaveLength(1)
+    expect(within(form).queryByLabelText(/^excerpt$/i)).toBeNull()
+    expect(within(form).queryByLabelText(/featured image/i)).toBeNull()
+    // The media picker still works from the article editor.
+    const mediaSelect = await screen.findByLabelText(/featured image/i)
     expect(mediaSelect.tagName).toBe('SELECT')
-    const option = await within(
-      mediaSelect.closest('.admin-field')!,
-    ).findByRole('option', { name: /cover image/i })
-    expect(option).toBeInTheDocument()
+    expect(
+      await within(mediaSelect.closest('.admin-field')!).findByRole('option', {
+        name: /cover image/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the full schema form while creating, before any editor exists', async () => {
+    stubDefault()
+    renderEdit('/content/article/new')
+    expect(await screen.findByLabelText(/^excerpt$/i)).toBeInTheDocument()
   })
 
   it('lists revision history with notes and timestamps (ADMIN-230)', async () => {
