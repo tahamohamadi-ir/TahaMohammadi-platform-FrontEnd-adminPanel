@@ -739,7 +739,7 @@ describe('ContentEditPage family sections (PU-10)', () => {
     vi.unstubAllGlobals()
   })
 
-  it('saves article metadata through the family section with If-Match', async () => {
+  it('saves family fields and metadata together in one write with If-Match', async () => {
     stubStory()
     renderEdit('/content/article/7')
     const section = await screen.findByRole('region', {
@@ -748,9 +748,11 @@ describe('ContentEditPage family sections (PU-10)', () => {
     fireEvent.change(within(section).getByLabelText(/^excerpt$/i), {
       target: { value: 'Family excerpt' },
     })
-    fireEvent.click(
-      within(section).getByRole('button', { name: /save article details/i }),
-    )
+    // One Save for the whole record: no separate details button remains.
+    expect(
+      screen.queryByRole('button', { name: /save article details/i }),
+    ).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /^save$/i }))
     await waitFor(() => {
       const putCall = vi
         .mocked(fetch)
@@ -767,10 +769,18 @@ describe('ContentEditPage family sections (PU-10)', () => {
         '2026-09-01T00:00:00.000Z',
       )
     })
-    expect(await within(section).findByText(/^saved\.$/i)).toBeInTheDocument()
+    expect(await screen.findByText(/^saved$/i)).toBeInTheDocument()
+    const puts = vi
+      .mocked(fetch)
+      .mock.calls.filter(
+        ([callUrl, init]) =>
+          String(callUrl).endsWith('/api/v1/admin/content/article/7') &&
+          (init as RequestInit | undefined)?.method === 'PUT',
+      )
+    expect(puts).toHaveLength(1)
   })
 
-  it('surfaces family-save conflicts without touching the metadata form', async () => {
+  it('surfaces a conflict on the single save', async () => {
     stubStory((url, init) => {
       if (
         /\/api\/v1\/admin\/content\/article\/7$/.test(url) &&
@@ -788,11 +798,7 @@ describe('ContentEditPage family sections (PU-10)', () => {
     fireEvent.change(within(section).getByLabelText(/^excerpt$/i), {
       target: { value: 'Family excerpt' },
     })
-    fireEvent.click(
-      within(section).getByRole('button', { name: /save article details/i }),
-    )
-    expect(
-      await within(section).findByText(/changed elsewhere/i),
-    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^save$/i }))
+    expect(await screen.findByText(/changed elsewhere/i)).toBeInTheDocument()
   })
 })

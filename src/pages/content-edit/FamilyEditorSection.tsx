@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Notice } from '@/components/ui/primitives'
+import { useEffect, useState } from 'react'
 import { ArticleFields } from '@/components/editor/article-fields'
 import { BookFields } from '@/components/editor/book-fields'
 import { CollectionFields } from '@/components/editor/collection-fields'
@@ -18,93 +17,43 @@ import { ResearchFields } from '@/components/editor/research-fields'
 import { ResourceFields } from '@/components/editor/resource-fields'
 import { SeriesFields } from '@/components/editor/series-fields'
 import { TalkFields } from '@/components/editor/talk-fields'
-import { AdminApiError } from '@/lib/api/auth'
-import { useUpdateContent } from '@/lib/api/hooks/useContent'
 
-/** Generic structured-metadata save section for the PU-10 family editors.
- * Each family packet renders its own `*-fields` component through this shell:
- * values stay local until Save, then go through the existing content update
- * with `If-Match`. Saved/published stays on the server `status`; validation
- * and 409 conflicts surface visibly without touching the metadata, story, or
- * revision workflow. */
+/** Generic structured-metadata section for the PU-10 family editors.
+ * Each family packet renders its own `*-fields` component through this shell.
+ * Values stay local and are handed up through `onValues`; the page's single
+ * Save sends them together with the metadata under one `If-Match`, so there is
+ * one save, one conflict path and no second write racing the first. */
 export function FamilyEditorSection({
-  entity,
   title,
-  contentId,
-  ifMatch,
   initialFields,
-  onSaved,
+  saving,
+  onValues,
   children,
 }: {
-  entity: string
   title: string
-  contentId: number
-  ifMatch: string
   initialFields: Record<string, unknown>
-  onSaved: () => void
+  saving: boolean
+  onValues: (values: Record<string, unknown>) => void
   children: (controls: {
     values: Record<string, unknown>
     setField: (key: string, value: unknown) => void
     saving: boolean
   }) => React.ReactNode
 }) {
-  const update = useUpdateContent(entity)
   const [values, setValues] = useState<Record<string, unknown>>(initialFields)
-  const [notice, setNotice] = useState<{
-    tone: 'success' | 'error'
-    text: string
-  } | null>(null)
+
+  useEffect(() => {
+    onValues(values)
+  }, [values, onValues])
 
   function setField(key: string, value: unknown) {
     setValues((prev) => ({ ...prev, [key]: value }))
   }
 
-  async function handleSave() {
-    setNotice(null)
-    try {
-      await update.mutateAsync({
-        id: contentId,
-        payload: { fields: values },
-        ifMatch,
-      })
-      setNotice({ tone: 'success', text: 'Saved.' })
-      onSaved()
-    } catch (error) {
-      setNotice({
-        tone: 'error',
-        text:
-          error instanceof AdminApiError
-            ? error.kind === 'conflict'
-              ? 'Changed elsewhere — reload and try again.'
-              : error.message
-            : 'Saving failed. Try again.',
-      })
-    }
-  }
-
-  const saving = update.isPending
   return (
     <section aria-label={title}>
       <h2>{title}</h2>
-      {notice ? (
-        <Notice
-          tone={notice.tone === 'error' ? 'error' : 'success'}
-          title={notice.tone === 'error' ? 'Save failed' : 'Saved'}
-        >
-          {notice.text}
-        </Notice>
-      ) : null}
       {children({ values, setField, saving })}
-      <p>
-        <button
-          type="button"
-          className="admin-button admin-button--secondary"
-          disabled={saving}
-          onClick={() => void handleSave()}
-        >
-          {saving ? 'Saving…' : `Save ${title.toLowerCase()}`}
-        </button>
-      </p>
     </section>
   )
 }
@@ -245,10 +194,14 @@ const FAMILY_EDITORS: Record<
 export function FamilyEditor({
   entity,
   content,
+  saving,
+  onValues,
   onSaved,
 }: {
   entity: string
   content: { id: number; updatedAt: string; fields?: Record<string, unknown> }
+  saving: boolean
+  onValues: (values: Record<string, unknown>) => void
   onSaved: () => void
 }) {
   const editor = FAMILY_EDITORS[entity]
@@ -256,12 +209,10 @@ export function FamilyEditor({
   return (
     <FamilyEditorSection
       key={`${editor.keyPrefix}-${content.id}-${content.updatedAt}`}
-      entity={entity}
       title={editor.title}
-      contentId={content.id}
-      ifMatch={content.updatedAt}
       initialFields={{ ...(content.fields ?? {}) }}
-      onSaved={onSaved}
+      saving={saving}
+      onValues={onValues}
     >
       {(controls) => (
         <>

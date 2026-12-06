@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { DateText } from '@/components/ui/DateText'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -60,6 +60,12 @@ export function ContentEditPage({ entity }: { entity: string }) {
   const [conflict, setConflict] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  // Values from the family editor, keyed by record so a stale snapshot from a
+  // previous record is never sent.
+  const familyValues = useRef<{
+    id: number
+    values: Record<string, unknown>
+  } | null>(null)
 
   const data = isEdit && detail.isSuccess ? detail.data : undefined
   const entityFields = schema.data?.entities[entity]?.fields ?? []
@@ -128,7 +134,11 @@ export function ContentEditPage({ entity }: { entity: string }) {
       return
     }
 
-    const fields: Record<string, unknown> = { ...(data?.fields ?? {}) }
+    const family =
+      data && familyValues.current?.id === data.id ? familyValues.current : null
+    const fields: Record<string, unknown> = {
+      ...(family?.values ?? data?.fields ?? {}),
+    }
     for (const spec of entityFields) {
       const raw = form.get(`field-${spec.key}`)
       if (raw === null) continue
@@ -266,6 +276,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
         <div className="min-w-0">
           {(!isEdit || data) && (
             <form
+              id="content-edit-form"
               noValidate
               className="admin-panel"
               onSubmit={(event) => void handleSubmit(event)}
@@ -312,11 +323,17 @@ export function ContentEditPage({ entity }: { entity: string }) {
                 />
               ))}
 
-              <p className="m-0">
-                <button type="submit" className="admin-button" disabled={busy}>
-                  {busy ? 'Saving…' : 'Save'}
-                </button>
-              </p>
+              {!isEdit ? (
+                <p className="m-0">
+                  <button
+                    type="submit"
+                    className="admin-button"
+                    disabled={busy}
+                  >
+                    {busy ? 'Saving…' : 'Save'}
+                  </button>
+                </p>
+              ) : null}
             </form>
           )}
 
@@ -343,8 +360,25 @@ export function ContentEditPage({ entity }: { entity: string }) {
             <FamilyEditor
               entity={entity}
               content={data}
+              saving={busy}
+              onValues={(values) => {
+                familyValues.current = { id: data.id, values }
+              }}
               onSaved={() => void detail.refetch()}
             />
+          ) : null}
+
+          {isEdit && data ? (
+            <p className="mt-6">
+              <button
+                type="submit"
+                form="content-edit-form"
+                className="admin-button"
+                disabled={busy}
+              >
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </p>
           ) : null}
         </div>
 
