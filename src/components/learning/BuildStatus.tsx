@@ -36,7 +36,8 @@ export function BuildStatus({ pollMs = 20_000 }: { pollMs?: number }) {
   let text: string
   if (error || status?.error) text = 'Site build status unavailable'
   else if (!status) text = 'Checking site build…'
-  else if (!status.configured) text = 'Automatic site build is not set up'
+  else if (!status.configured)
+    text = 'Instant rebuild is off; the site rebuilds on a 15-minute schedule'
   else text = `Site build: ${runLabel(latest)}`
 
   return (
