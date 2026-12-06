@@ -64,15 +64,28 @@ export function ApprovalQueuePage() {
                 header: 'Content ID',
                 render: (row) => <span dir="ltr">{row.contentId}</span>,
               },
-              { key: 'title', header: 'Title' },
+              {
+                key: 'title',
+                header: 'Title',
+                render: (row) => row.title || '—',
+              },
               { key: 'locale', header: 'Locale' },
               { key: 'contentType', header: 'Type' },
-              { key: 'approvalState', header: 'Approval' },
-              { key: 'publicationState', header: 'Publication' },
+              {
+                key: 'approvalState',
+                header: 'Approval',
+                render: (row) => row.approvalState || '—',
+              },
+              {
+                key: 'publicationState',
+                header: 'Publication',
+                render: (row) => row.publicationState || '—',
+              },
               {
                 key: 'isPublicationAllowed',
                 header: 'Publishable',
-                render: (row) => (row.isPublicationAllowed ? 'yes' : 'blocked'),
+                render: (row) =>
+                  row.isPublicationAllowed ? 'yes' : 'blocked until approved',
               },
             ]}
             rows={data.items}
