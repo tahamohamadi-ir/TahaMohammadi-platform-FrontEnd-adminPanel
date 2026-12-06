@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
+import { useContext, useRef, useState } from 'react'
+
+import { SelectField } from '@/components/ui/primitives'
+import { useMediaList } from '@/lib/api/hooks/useMedia'
 
 /** Research topic / research statement structured editor (PU-10-research,
  * PRODUCT-INTERFACES-V2 §I01/§I03/§I05, family F03).
@@ -46,6 +50,7 @@ export function FieldText({
       <label htmlFor={id}>{label}</label>
       <br />
       <input
+        className="admin-input"
         id={id}
         type="text"
         value={textOf(fields[fieldKey])}
@@ -86,6 +91,7 @@ export function FieldTextarea({
       <label htmlFor={id}>{label}</label>
       <br />
       <textarea
+        className="admin-input"
         id={id}
         value={textOf(fields[fieldKey])}
         disabled={disabled}
@@ -120,6 +126,7 @@ export function FieldNumber({
       <label htmlFor={id}>{label}</label>
       <br />
       <input
+        className="admin-input"
         id={id}
         type="number"
         value={raw === undefined || raw === null ? '' : String(raw)}
@@ -193,6 +200,7 @@ export function FieldDate({
       <label htmlFor={id}>{label}</label>
       <br />
       <input
+        className="admin-input"
         id={id}
         type="date"
         value={textOf(fields[fieldKey]).slice(0, 10)}
@@ -203,32 +211,77 @@ export function FieldDate({
   )
 }
 
-/** Media-library reference by numeric id. Uploads and library browsing stay on
- * the Media page; this control only records the reference. */
-export function FieldMediaId({
-  id,
-  label,
-  fieldKey,
-  fields,
-  onChange,
-  disabled,
-}: {
+/** Media-library reference: pick an existing library item (uploads stay on the
+ * Media page). Falls back to the raw id while the library loads or when it is
+ * unavailable, and always keeps a saved id that is not in the first page. */
+type MediaIdProps = {
   id: string
   label: string
   fieldKey: string
   fields: Record<string, unknown>
   onChange: (key: string, value: unknown) => void
   disabled?: boolean
-}) {
+}
+
+export function FieldMediaId(props: MediaIdProps) {
+  // Rendered outside a query provider (isolated component tests) there is no
+  // library to list, so the control stays a plain id field.
+  const hasQueryClient = useContext(QueryClientContext) !== undefined
+  return hasQueryClient ? (
+    <MediaLibraryPicker {...props} />
+  ) : (
+    <FieldNumber {...props} description="Media library id (empty clears)." />
+  )
+}
+
+function MediaLibraryPicker({
+  id,
+  label,
+  fieldKey,
+  fields,
+  onChange,
+  disabled,
+}: MediaIdProps) {
+  const list = useMediaList({ pageSize: 100 })
+  const raw = fields[fieldKey]
+  const current = raw === undefined || raw === null ? '' : String(raw)
+  if (!list.data) {
+    return (
+      <FieldNumber
+        id={id}
+        label={label}
+        fieldKey={fieldKey}
+        fields={fields}
+        onChange={onChange}
+        disabled={disabled}
+        description={
+          list.error
+            ? 'Media list unavailable: type the library id (empty clears).'
+            : 'Media library id (empty clears).'
+        }
+      />
+    )
+  }
+  const items = list.data.items.map((item) => ({
+    value: String(item.id),
+    label: `${item.title} (${item.mime})`,
+  }))
+  const known = current === '' || items.some((item) => item.value === current)
   return (
-    <FieldNumber
+    <SelectField
       id={id}
       label={label}
-      fieldKey={fieldKey}
-      fields={fields}
-      onChange={onChange}
+      value={current}
       disabled={disabled}
-      description="Media library id (empty clears)."
+      description="Choose from the media library; upload new files on the Media page."
+      options={[
+        { value: '', label: '(none)' },
+        ...(known ? [] : [{ value: current, label: `Media #${current}` }]),
+        ...items,
+      ]}
+      onChange={(value) =>
+        onChange(fieldKey, value === '' ? null : Number(value))
+      }
     />
   )
 }
@@ -271,6 +324,7 @@ export function FieldJsonList({
       <label htmlFor={id}>{label}</label>
       <br />
       <textarea
+        className="admin-input"
         id={id}
         value={text}
         disabled={disabled}
