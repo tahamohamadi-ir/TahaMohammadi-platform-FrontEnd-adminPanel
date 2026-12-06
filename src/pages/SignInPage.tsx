@@ -92,7 +92,8 @@ export function SignInPage() {
           </label>
           {showOtpField && (
             <label>
-              Authenticator or recovery code <span className="muted">(only if two-factor is enabled)</span>
+              Authenticator or recovery code{' '}
+              <span className="muted">(only if two-factor is enabled)</span>
               <input
                 type="text"
                 name="otpToken"

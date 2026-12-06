@@ -1,7 +1,13 @@
 import { useState } from 'react'
+import { DateText } from '@/components/ui/DateText'
 import { Link } from 'react-router-dom'
 
-import { Notice, SelectField, Table, TextField } from '@/components/ui/primitives'
+import {
+  Notice,
+  SelectField,
+  Table,
+  TextField,
+} from '@/components/ui/primitives'
 import { EmptyState, LoadingState } from '@/components/ui/states'
 import { AdminApiError } from '@/lib/api/auth'
 import { useMemberStats, useMembers } from '@/lib/api/hooks/useMembers'
@@ -14,12 +20,6 @@ const STATE_LABEL: Record<MemberState, string> = {
   active: 'Active',
   suspended: 'Suspended',
   closed: 'Closed',
-}
-
-function formatDate(value: string | null): string {
-  if (!value) return '—'
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toISOString().slice(0, 10)
 }
 
 function StatCard({ label, value }: { label: string; value: number | string }) {
@@ -76,7 +76,9 @@ export function MembersPage() {
       render: (row: MemberRow) => (
         <span>
           {STATE_LABEL[row.state]}
-          {row.state === 'pending' && !row.emailVerified ? ' · unconfirmed' : ''}
+          {row.state === 'pending' && !row.emailVerified
+            ? ' · unconfirmed'
+            : ''}
         </span>
       ),
     },
@@ -84,12 +86,12 @@ export function MembersPage() {
     {
       key: 'createdAt',
       header: 'Joined',
-      render: (row: MemberRow) => formatDate(row.createdAt),
+      render: (row: MemberRow) => <DateText value={row.createdAt} />,
     },
     {
       key: 'lastSeenAt',
       header: 'Last seen',
-      render: (row: MemberRow) => formatDate(row.lastSeenAt),
+      render: (row: MemberRow) => <DateText value={row.lastSeenAt} />,
     },
   ]
 
@@ -110,12 +112,21 @@ export function MembersPage() {
         <section className="flex flex-wrap gap-3" aria-label="Member counts">
           <StatCard label="Members" value={stats.data.total} />
           <StatCard label="Active" value={stats.data.byState.active ?? 0} />
-          <StatCard label="Unconfirmed" value={stats.data.byState.pending ?? 0} />
-          <StatCard label="Suspended" value={stats.data.byState.suspended ?? 0} />
+          <StatCard
+            label="Unconfirmed"
+            value={stats.data.byState.pending ?? 0}
+          />
+          <StatCard
+            label="Suspended"
+            value={stats.data.byState.suspended ?? 0}
+          />
           <StatCard label="New this week" value={stats.data.newLast7Days} />
           <StatCard label="Active learners" value={stats.data.activeLearners} />
           <StatCard label="Enrollments" value={stats.data.enrollments} />
-          <StatCard label="Courses finished" value={stats.data.coursesCompleted} />
+          <StatCard
+            label="Courses finished"
+            value={stats.data.coursesCompleted}
+          />
         </section>
       ) : null}
 
@@ -131,7 +142,9 @@ export function MembersPage() {
           id="member-state"
           label="State"
           value={state}
-          onChange={(value) => changeFilter(() => setState(value as MemberState | ''))}
+          onChange={(value) =>
+            changeFilter(() => setState(value as MemberState | ''))
+          }
           options={[
             { value: '', label: 'Any state' },
             { value: 'pending', label: STATE_LABEL.pending },
@@ -144,7 +157,9 @@ export function MembersPage() {
           id="member-role"
           label="Learning role"
           value={role}
-          onChange={(value) => changeFilter(() => setRole(value as MembershipRole | ''))}
+          onChange={(value) =>
+            changeFilter(() => setRole(value as MembershipRole | ''))
+          }
           options={[
             { value: '', label: 'Any role' },
             { value: 'learner', label: 'Learner' },
@@ -163,7 +178,9 @@ export function MembersPage() {
         </Notice>
       ) : null}
 
-      {members.isLoading ? <LoadingState label="Loading members…" variant="table" /> : null}
+      {members.isLoading ? (
+        <LoadingState label="Loading members…" variant="table" />
+      ) : null}
 
       {members.data ? (
         members.data.items.length === 0 ? (
@@ -193,7 +210,9 @@ export function MembersPage() {
                   type="button"
                   className="admin-button"
                   disabled={page >= lastPage}
-                  onClick={() => setPage((current) => Math.min(lastPage, current + 1))}
+                  onClick={() =>
+                    setPage((current) => Math.min(lastPage, current + 1))
+                  }
                 >
                   Next
                 </button>

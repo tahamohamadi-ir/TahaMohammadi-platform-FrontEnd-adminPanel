@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DateText } from '@/components/ui/DateText'
 import { Link, useParams } from 'react-router-dom'
 
 import {
@@ -29,12 +30,6 @@ const ROLE_OPTIONS = [
   { value: 'instructor', label: 'Instructor' },
   { value: 'moderator', label: 'Moderator' },
 ]
-
-function formatDateTime(value: string | null): string {
-  if (!value) return '—'
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toISOString().replace('T', ' ').slice(0, 16)
-}
 
 function errorText(caught: unknown, fallback: string): string {
   return caught instanceof AdminApiError ? caught.message : fallback
@@ -101,10 +96,16 @@ export function MemberDetailPage() {
     )
   }
 
-  const learning = member.data.memberships.find((row) => row.area === 'learning')
+  const learning = member.data.memberships.find(
+    (row) => row.area === 'learning',
+  )
   const closed = account.state === 'closed'
 
-  async function run(action: () => Promise<unknown>, done: string, failed: string) {
+  async function run(
+    action: () => Promise<unknown>,
+    done: string,
+    failed: string,
+  ) {
     setMessage(null)
     setError(null)
     try {
@@ -119,9 +120,14 @@ export function MemberDetailPage() {
     {
       key: 'courseTitle',
       header: 'Course',
-      render: (row: MemberEnrollmentOut) => `${row.courseTitle} (${row.locale})`,
+      render: (row: MemberEnrollmentOut) =>
+        `${row.courseTitle} (${row.locale})`,
     },
-    { key: 'state', header: 'State', render: (row: MemberEnrollmentOut) => row.state },
+    {
+      key: 'state',
+      header: 'State',
+      render: (row: MemberEnrollmentOut) => row.state,
+    },
     {
       key: 'progress',
       header: 'Progress',
@@ -131,7 +137,9 @@ export function MemberDetailPage() {
     {
       key: 'lastActivityAt',
       header: 'Last activity',
-      render: (row: MemberEnrollmentOut) => formatDateTime(row.lastActivityAt),
+      render: (row: MemberEnrollmentOut) => (
+        <DateText value={row.lastActivityAt} withTime />
+      ),
     },
     {
       key: 'source',
@@ -162,7 +170,8 @@ export function MemberDetailPage() {
       ) : null}
       {closed ? (
         <Notice tone="warning" title="This account is closed">
-          It was anonymized on {formatDateTime(account.closedAt)} and cannot be changed.
+          It was anonymized on <DateText value={account.closedAt} withTime />{' '}
+          and cannot be changed.
         </Notice>
       ) : null}
 
@@ -187,16 +196,21 @@ export function MemberDetailPage() {
           </div>
           <div>
             <dt className="text-muted-foreground text-sm">Joined</dt>
-            <dd>{formatDateTime(account.createdAt)}</dd>
+            <dd>
+              <DateText value={account.createdAt} withTime />
+            </dd>
           </div>
           <div>
             <dt className="text-muted-foreground text-sm">Last seen</dt>
-            <dd>{formatDateTime(account.lastSeenAt)}</dd>
+            <dd>
+              <DateText value={account.lastSeenAt} withTime />
+            </dd>
           </div>
           <div>
             <dt className="text-muted-foreground text-sm">Consent</dt>
             <dd>
-              {account.consentVersion || '—'} · {formatDateTime(account.consentedAt)}
+              {account.consentVersion || '—'} ·{' '}
+              <DateText value={account.consentedAt} withTime />
             </dd>
           </div>
           <div>
@@ -245,7 +259,10 @@ export function MemberDetailPage() {
             options={
               learning
                 ? ROLE_OPTIONS
-                : [{ value: '', label: 'No learning membership' }, ...ROLE_OPTIONS]
+                : [
+                    { value: '', label: 'No learning membership' },
+                    ...ROLE_OPTIONS,
+                  ]
             }
           />
         </div>
@@ -291,7 +308,7 @@ export function MemberDetailPage() {
           <p className="text-muted-foreground text-sm">
             {member.data.progress.lessonsTracked} lesson(s) tracked ·{' '}
             {member.data.progress.xp} XP · last written{' '}
-            {formatDateTime(member.data.progress.updatedAt)}
+            <DateText value={member.data.progress.updatedAt} withTime />
           </p>
         ) : (
           <p className="text-muted-foreground text-sm">No progress document.</p>
@@ -339,9 +356,9 @@ export function MemberDetailPage() {
         <section className="admin-panel" aria-labelledby="member-close">
           <h2 id="member-close">Close this account</h2>
           <Notice tone="warning" title="This cannot be undone">
-            Closing replaces the email address and name, and deletes the progress
-            document. Course enrollment counts stay, attached to an account that no
-            longer identifies anybody.
+            Closing replaces the email address and name, and deletes the
+            progress document. Course enrollment counts stay, attached to an
+            account that no longer identifies anybody.
           </Notice>
           <label className="admin-field">
             <span className="admin-field__label">
@@ -357,7 +374,9 @@ export function MemberDetailPage() {
           <button
             type="button"
             className="admin-button"
-            disabled={confirmEmail.trim() !== account.email || anonymize.isPending}
+            disabled={
+              confirmEmail.trim() !== account.email || anonymize.isPending
+            }
             onClick={() =>
               void run(
                 () => anonymize.mutateAsync(),

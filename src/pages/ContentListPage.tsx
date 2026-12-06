@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { DateText } from '@/components/ui/DateText'
 import { Link } from 'react-router-dom'
 
 import {
@@ -222,8 +224,16 @@ export function ContentListPage({ entity }: { entity: string }) {
                 header: 'Slug',
                 render: (row) => <span dir="ltr">{row.slug}</span>,
               },
-              { key: 'status', header: 'Status' },
-              { key: 'updatedAt', header: 'Updated' },
+              {
+                key: 'status',
+                header: 'Status',
+                render: (row) => <StatusBadge status={row.status} />,
+              },
+              {
+                key: 'updatedAt',
+                header: 'Updated',
+                render: (row) => <DateText value={row.updatedAt} withTime />,
+              },
             ]}
             rows={data.items}
             rowKey={(row) => row.id}
