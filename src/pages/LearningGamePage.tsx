@@ -216,6 +216,7 @@ function BadgeTable({ locale }: { locale: string }) {
     value: BadgeIn
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<Badge | null>(null)
   const refresh = () => void qc.invalidateQueries({ queryKey: key })
   const save = useMutation({
     mutationFn: ({ id, value }: { id: number | null; value: BadgeIn }) =>
@@ -228,8 +229,14 @@ function BadgeTable({ locale }: { locale: string }) {
   })
   const remove = useMutation({
     mutationFn: (id: number) => deleteBadge(id),
-    onSuccess: refresh,
-    onError: (e) => setError(errorText(e)),
+    onSuccess: () => {
+      setPendingDelete(null)
+      refresh()
+    },
+    onError: (e) => {
+      setPendingDelete(null)
+      setError(errorText(e))
+    },
   })
   const toggle = useMutation({
     mutationFn: (b: Badge) => updateBadge(b.id, { enabled: !b.enabled }),
@@ -266,7 +273,9 @@ function BadgeTable({ locale }: { locale: string }) {
                     {b.slug} · {b.description}
                   </div>
                 </td>
-                <td>{b.icon}</td>
+                <td>
+                  <code title={`Icon: ${b.icon}`}>{b.icon}</code>
+                </td>
                 <td>
                   <code>{ruleText(b.rule)}</code>
                 </td>
@@ -301,11 +310,8 @@ function BadgeTable({ locale }: { locale: string }) {
                   </button>
                   <button
                     type="button"
-                    className="admin-button admin-button--danger"
-                    onClick={() => {
-                      if (window.confirm(`Delete badge “${b.title}”?`))
-                        remove.mutate(b.id)
-                    }}
+                    className="admin-button admin-button--secondary text-destructive"
+                    onClick={() => setPendingDelete(b)}
                   >
                     Delete
                   </button>
@@ -317,6 +323,24 @@ function BadgeTable({ locale }: { locale: string }) {
       ) : (
         <EmptyState title="No badges yet" />
       )}
+      <Dialog
+        title="Delete this badge?"
+        open={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+      >
+        <p>
+          “{pendingDelete?.title}” will be removed for every reader. This cannot
+          be undone.
+        </p>
+        <button
+          type="button"
+          className="admin-button admin-button--danger"
+          disabled={remove.isPending}
+          onClick={() => pendingDelete && remove.mutate(pendingDelete.id)}
+        >
+          Confirm delete
+        </button>
+      </Dialog>
       <button
         type="button"
         className="admin-button admin-button"
