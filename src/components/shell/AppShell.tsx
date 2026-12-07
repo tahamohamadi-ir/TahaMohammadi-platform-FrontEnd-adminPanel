@@ -21,6 +21,7 @@ import {
 } from '@/components/Nav'
 import { Button } from '@/components/ui/button'
 import { DialogRoot, DialogTitle, SheetContent } from '@/components/ui/dialog'
+import { Notice } from '@/components/ui/primitives'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import {
@@ -56,6 +57,12 @@ const CHROME = {
     preview: 'Preview',
     taxonomy: 'Taxonomy',
     version: 'Version',
+    otpTitle: 'Two-step sign-in is required',
+    otpSetup:
+      'Content pages stay blocked until you turn it on. The server is not down.',
+    otpSetupLink: 'Turn it on',
+    otpAgain:
+      'This session was not verified with a code. Sign out, then sign in with your authenticator code.',
   },
   fa: {
     brand: 'طاها محمدی',
@@ -77,6 +84,12 @@ const CHROME = {
     preview: 'پیش‌نمایش',
     taxonomy: 'رده‌بندی',
     version: 'نسخه',
+    otpTitle: 'ورود دومرحله‌ای لازم است',
+    otpSetup:
+      'تا آن را روشن نکنید صفحه‌های محتوا باز نمی‌شوند. سرور مشکلی ندارد.',
+    otpSetupLink: 'روشن کردن',
+    otpAgain:
+      'این نشست با کد تأیید نشده است. خارج شوید و دوباره با کد Authenticator وارد شوید.',
   },
 } as const
 
@@ -351,6 +364,20 @@ export function AppShell() {
           tabIndex={-1}
           className="min-w-0 flex-1 outline-none"
         >
+          {user && user.otpVerified === false ? (
+            <div className="px-4 pt-4 sm:px-6">
+              <Notice tone="warning" title={t.otpTitle}>
+                {user.mfaEnrolled ? (
+                  t.otpAgain
+                ) : (
+                  <>
+                    {t.otpSetup}{' '}
+                    <Link to="/settings#security-title">{t.otpSetupLink}</Link>
+                  </>
+                )}
+              </Notice>
+            </div>
+          ) : null}
           <Outlet />
         </div>
       </div>

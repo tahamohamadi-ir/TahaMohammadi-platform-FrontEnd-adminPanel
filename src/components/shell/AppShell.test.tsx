@@ -28,12 +28,12 @@ const ME = {
   featureFlags: {},
 }
 
-function renderShell(path = '/content/article/42') {
+function renderShell(path = '/content/article/42', me: typeof ME = ME) {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation(() =>
       Promise.resolve(
-        new Response(JSON.stringify(ME), {
+        new Response(JSON.stringify(me), {
           status: 200,
           headers: { 'content-type': 'application/json' },
         }),
@@ -129,6 +129,21 @@ describe('AppShell (Phase 6)', () => {
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('dir', 'ltr')
     })
+  })
+
+  it('says two-step sign-in is missing and links to where to turn it on', async () => {
+    renderShell('/dashboard', {
+      ...ME,
+      mfaEnrolled: false,
+      otpVerified: false,
+    })
+    expect(
+      await screen.findByText('Two-step sign-in is required'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Turn it on' })).toHaveAttribute(
+      'href',
+      '/settings#security-title',
+    )
   })
 
   it('collapses the desktop sidebar from the topbar', async () => {
