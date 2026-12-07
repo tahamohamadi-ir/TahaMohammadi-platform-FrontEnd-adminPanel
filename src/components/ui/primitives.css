@@ -434,3 +434,18 @@ textarea.admin-input {
 .admin-input[dir='ltr'] {
   text-align: left;
 }
+
+/* Long editors keep Save reachable, and textareas grow with their text. */
+.admin-savebar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
+  padding-block: 0.75rem;
+  background: var(--background);
+  border-block-start: 1px solid var(--border);
+}
+
+.admin-table textarea.admin-input {
+  field-sizing: content;
+  min-block-size: 4.5rem;
+}
