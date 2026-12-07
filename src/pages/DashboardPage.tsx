@@ -52,7 +52,7 @@ export function DashboardPage() {
         <LoadingState label="Loading dashboard…" variant="cards" />
       ) : null}
 
-      {failure && user?.otpVerified !== false ? (
+      {failure && !(user?.mfaEnrolled && !user.otpVerified) ? (
         <>
           <Notice tone="error" title="Dashboard unavailable">
             The backend did not answer. Check the API origin and try again.

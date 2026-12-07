@@ -131,19 +131,21 @@ describe('AppShell (Phase 6)', () => {
     })
   })
 
-  it('says two-step sign-in is missing and links to where to turn it on', async () => {
+  it('asks to sign in again only when two-step is on and unverified', async () => {
+    renderShell('/dashboard', { ...ME, otpVerified: false })
+    expect(
+      await screen.findByText('Enter your sign-in code'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows no two-step notice while it is off', async () => {
     renderShell('/dashboard', {
       ...ME,
       mfaEnrolled: false,
       otpVerified: false,
     })
-    expect(
-      await screen.findByText('Two-step sign-in is required'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Turn it on' })).toHaveAttribute(
-      'href',
-      '/settings#security-title',
-    )
+    await sidebarReady()
+    expect(screen.queryByText('Enter your sign-in code')).toBeNull()
   })
 
   it('collapses the desktop sidebar from the topbar', async () => {

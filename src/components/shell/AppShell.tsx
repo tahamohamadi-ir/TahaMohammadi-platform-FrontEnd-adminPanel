@@ -57,10 +57,7 @@ const CHROME = {
     preview: 'Preview',
     taxonomy: 'Taxonomy',
     version: 'Version',
-    otpTitle: 'Two-step sign-in is required',
-    otpSetup:
-      'Content pages stay blocked until you turn it on. The server is not down.',
-    otpSetupLink: 'Turn it on',
+    otpTitle: 'Enter your sign-in code',
     otpAgain:
       'This session was not verified with a code. Sign out, then sign in with your authenticator code.',
   },
@@ -84,10 +81,7 @@ const CHROME = {
     preview: 'پیش‌نمایش',
     taxonomy: 'رده‌بندی',
     version: 'نسخه',
-    otpTitle: 'ورود دومرحله‌ای لازم است',
-    otpSetup:
-      'تا آن را روشن نکنید صفحه‌های محتوا باز نمی‌شوند. سرور مشکلی ندارد.',
-    otpSetupLink: 'روشن کردن',
+    otpTitle: 'کد ورود لازم است',
     otpAgain:
       'این نشست با کد تأیید نشده است. خارج شوید و دوباره با کد Authenticator وارد شوید.',
   },
@@ -364,17 +358,10 @@ export function AppShell() {
           tabIndex={-1}
           className="min-w-0 flex-1 outline-none"
         >
-          {user && user.otpVerified === false ? (
+          {user?.mfaEnrolled && user.otpVerified === false ? (
             <div className="px-4 pt-4 sm:px-6">
               <Notice tone="warning" title={t.otpTitle}>
-                {user.mfaEnrolled ? (
-                  t.otpAgain
-                ) : (
-                  <>
-                    {t.otpSetup}{' '}
-                    <Link to="/settings#security-title">{t.otpSetupLink}</Link>
-                  </>
-                )}
+                {t.otpAgain}
               </Notice>
             </div>
           ) : null}

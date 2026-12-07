@@ -158,8 +158,6 @@ describe('SecuritySection', () => {
     fireEvent.change(screen.getByLabelText(/authenticator or recovery code/i), {
       target: { value: '123456' },
     })
-    expect(button).toBeDisabled()
-    fireEvent.click(screen.getByRole('checkbox', { name: /i understand/i }))
     fireEvent.click(button)
     await waitFor(() => {
       expect(calls.find((c) => c.url.includes('mfa/disable'))?.body).toEqual({

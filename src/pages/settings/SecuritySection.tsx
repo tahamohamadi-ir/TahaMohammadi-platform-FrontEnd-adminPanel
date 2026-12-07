@@ -33,7 +33,6 @@ export function SecuritySection() {
   const [code, setCode] = useState('')
   const [mfaError, setMfaError] = useState<string | null>(null)
   const [mfaPending, setMfaPending] = useState(false)
-  const [acceptOff, setAcceptOff] = useState(false)
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
 
   async function submitPassword(event: FormEvent) {
@@ -71,7 +70,6 @@ export function SecuritySection() {
         setRecoveryCodes(null)
       }
       setCode('')
-      setAcceptOff(false)
       await queryClient.invalidateQueries({ queryKey: ['mfa-status'] })
       await refresh()
     } catch (caught) {
@@ -171,19 +169,8 @@ export function SecuritySection() {
             Two-step sign-in is <strong>on</strong>. Unused recovery codes:{' '}
             {mfa.unusedRecoveryCodes}.
           </p>
-          <Notice tone="warning" title="Turning it off blocks the panel">
-            Content pages need two-step sign-in. While it is off you can only
-            use Settings, until you turn it on again with a new key.
-          </Notice>
-          <p>
-            <label>
-              <input
-                type="checkbox"
-                checked={acceptOff}
-                onChange={(event) => setAcceptOff(event.target.checked)}
-              />{' '}
-              I understand, turn it off
-            </label>
+          <p className="muted">
+            While it is off, your password alone opens the panel.
           </p>
           <TextField
             id="mfa-disable-code"
@@ -200,7 +187,7 @@ export function SecuritySection() {
             <button
               type="submit"
               className="admin-button admin-button--secondary"
-              disabled={mfaPending || !acceptOff || code.trim().length < 6}
+              disabled={mfaPending || code.trim().length < 6}
             >
               Turn off two-step sign-in
             </button>

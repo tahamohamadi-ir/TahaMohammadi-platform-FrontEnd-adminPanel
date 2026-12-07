@@ -102,13 +102,13 @@ describe('DashboardPage health (ADMIN-140)', () => {
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
   })
 
-  it('does not blame the backend when two-step sign-in is missing', async () => {
+  it('does not blame the backend when the session still needs a code', async () => {
     const fetchMock = vi
       .fn()
       .mockImplementation((url: string) =>
         Promise.resolve(
           String(url).includes('/auth/me')
-            ? jsonResponse({ ...ME, mfaEnrolled: false, otpVerified: false })
+            ? jsonResponse({ ...ME, mfaEnrolled: true, otpVerified: false })
             : jsonResponse({ code: 'OTP_REQUIRED', message: 'no' }, 403),
         ),
       )
