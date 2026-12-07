@@ -286,3 +286,34 @@ describe('ContentListPage (ADMIN-160/170)', () => {
     ])
   })
 })
+
+describe('ContentListPage lesson course filter', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('reads the course from the URL, shows it per row and blocks publish-all', async () => {
+    stubList({
+      items: [{ ...PAGE1.items[0], courseTitle: 'Calculus' }],
+      page: 1,
+      pageSize: 20,
+      total: 1,
+    })
+    renderList('lesson', '/content/lesson?course=calculus')
+    await screen.findByRole('table')
+    expect(
+      screen.getByRole('columnheader', { name: 'Course' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('Calculus').length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('button', { name: 'Publish all drafts' }),
+    ).toBeDisabled()
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.some(([input]) =>
+          String(input).includes('/content/lesson?course=calculus'),
+        ),
+    ).toBe(true)
+  })
+})

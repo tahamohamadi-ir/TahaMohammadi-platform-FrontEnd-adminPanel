@@ -445,6 +445,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the signed-in user's password.
+         * @description Self-service password change: needs the current password, applies the
+         *     project password validators, keeps this session signed in and ends none
+         *     of the owner's other safeguards (2FA is untouched).
+         */
+        post: operations["apps_api_admin_api_auth_change_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/csrf": {
         parameters: {
             query?: never;
@@ -800,6 +822,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/content/{entity}/bulk-publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish many content rows (selected ids, or all drafts in batches).
+         * @description Publish rows one by one with the same gate, audit and snapshot as a single
+         *     transition. A row that cannot publish (owner approval missing, invalid
+         *     state, duplicate) is skipped; it never blocks the others.
+         */
+        post: operations["apps_api_admin_content_content_bulk_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content/{entity}/{id}": {
         parameters: {
             query?: never;
@@ -898,6 +942,23 @@ export interface paths {
         put?: never;
         /** Transition content lifecycle state. */
         post: operations["apps_api_admin_content_content_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courses/{course_id}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is enrolled in one course */
+        get: operations["apps_api_admin_members_course_enrollments"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1026,6 +1087,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/graph/versions/{version_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy any version (typically the active one) into a new editable draft. */
+        post: operations["apps_api_admin_graph_graph_version_duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/graph/versions/{version_id}/payload": {
         parameters: {
             query?: never;
@@ -1072,6 +1150,402 @@ export interface paths {
         put?: never;
         /** Dry-run validation of a home composition payload (no writes). */
         post: operations["apps_api_admin_home_home_modules_validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/badges/{badge_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Badge */
+        delete: operations["apps_api_admin_learning_delete_badge"];
+        options?: never;
+        head?: never;
+        /** Update Badge */
+        patch: operations["apps_api_admin_learning_update_badge"];
+        trace?: never;
+    };
+    "/api/v1/admin/learning/build-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Build Status
+         * @description Latest public-site production builds (Learning v2 B1-07).
+         */
+        get: operations["apps_api_admin_learning_build_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/chapters/{chapter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Chapter */
+        delete: operations["apps_api_admin_learning_delete_chapter"];
+        options?: never;
+        head?: never;
+        /** Update Chapter */
+        patch: operations["apps_api_admin_learning_update_chapter"];
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/chapters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Chapters */
+        get: operations["apps_api_admin_learning_list_chapters"];
+        put?: never;
+        /** Create Chapter */
+        post: operations["apps_api_admin_learning_create_chapter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/chapters/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder Chapters */
+        post: operations["apps_api_admin_learning_reorder_chapters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/glossary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Terms */
+        get: operations["apps_api_admin_learning_list_terms"];
+        put?: never;
+        /** Create Term */
+        post: operations["apps_api_admin_learning_create_term"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Commit */
+        post: operations["apps_api_admin_learning_import_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Preview */
+        post: operations["apps_api_admin_learning_import_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/link-translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Course Translation
+         * @description Mark an existing other-language course as this course's translation.
+         */
+        post: operations["apps_api_admin_learning_link_course_translation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/sibling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Course Sibling
+         * @description Create the other-language course as an empty draft (same slug).
+         */
+        post: operations["apps_api_admin_learning_create_course_sibling"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/courses/{course_id}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course Translation */
+        get: operations["apps_api_admin_learning_course_translation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/game/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Game Settings */
+        get: operations["apps_api_admin_learning_get_game_settings"];
+        /** Update Game Settings */
+        put: operations["apps_api_admin_learning_update_game_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/game/{locale}/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Badges */
+        get: operations["apps_api_admin_learning_list_badges"];
+        put?: never;
+        /** Create Badge */
+        post: operations["apps_api_admin_learning_create_badge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/glossary/{term_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Term */
+        delete: operations["apps_api_admin_learning_delete_term"];
+        options?: never;
+        head?: never;
+        /** Update Term */
+        patch: operations["apps_api_admin_learning_update_term"];
+        trace?: never;
+    };
+    "/api/v1/admin/learning/lessons/{lesson_id}/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Lesson Learning */
+        get: operations["apps_api_admin_learning_get_lesson_learning"];
+        /**
+         * Put Lesson Learning
+         * @description Set a lesson's concepts and prerequisites (same course and locale).
+         */
+        put: operations["apps_api_admin_learning_put_lesson_learning"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/lessons/{lesson_id}/link-translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Lesson Translation
+         * @description Mark an existing lesson of the translated course as this lesson's translation.
+         */
+        post: operations["apps_api_admin_learning_link_lesson_translation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/lessons/{lesson_id}/publish-pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Pair
+         * @description Publish a lesson and its other-language twin together (Learning v2 B1-05).
+         */
+        post: operations["apps_api_admin_learning_publish_pair"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/lessons/{lesson_id}/review-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Review Checks */
+        patch: operations["apps_api_admin_learning_update_review_checks"];
+        trace?: never;
+    };
+    "/api/v1/admin/learning/lessons/{lesson_id}/sibling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Lesson Sibling
+         * @description Create the other-language lesson as a draft that starts from this text.
+         *
+         *     The new lesson goes into the translated course (created as a draft when
+         *     missing) and the chapter with the same slug (created when missing), so
+         *     the author only has to translate the words.
+         */
+        post: operations["apps_api_admin_learning_create_lesson_sibling"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/lessons/{lesson_id}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lesson Translation */
+        get: operations["apps_api_admin_learning_lesson_translation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/parity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Lesson Parity
+         * @description Compare the fa and en text of one lesson without saving anything.
+         *
+         *     Reports each side's LMD errors, then whether both sides have the same
+         *     steps, boxes and quizzes/widgets in the same order (the bundle rules).
+         */
+        post: operations["apps_api_admin_learning_check_lesson_parity"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1189,6 +1663,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List member accounts */
+        get: operations["apps_api_admin_members_list_members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Member counts for the admin dashboard */
+        get: operations["apps_api_admin_members_member_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One member account in full */
+        get: operations["apps_api_admin_members_member_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a member's state or staff notes */
+        patch: operations["apps_api_admin_members_member_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}/anonymize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close and anonymize a member */
+        post: operations["apps_api_admin_members_member_anonymize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enroll a member in a course by hand */
+        post: operations["apps_api_admin_members_member_enroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}/memberships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grant or change an area role */
+        post: operations["apps_api_admin_members_member_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}/memberships/{area}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an area role */
+        delete: operations["apps_api_admin_members_member_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member's stored learning document */
+        get: operations["apps_api_admin_members_member_progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{member_id}/verification/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-send the verification mail */
+        post: operations["apps_api_admin_members_member_resend_verification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview/content-health": {
         parameters: {
             query?: never;
@@ -1243,6 +1871,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/publication-jobs/cancel-queued": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel every queued publication job (optionally one locale)
+         * @description Queued jobs only; a job a runner already claimed is never touched.
+         */
+        post: operations["apps_api_admin_publication_jobs_cancel_queued_publication_jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/publication-jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -1257,6 +1905,23 @@ export interface paths {
         get: operations["apps_api_admin_publication_jobs_get_publication_job"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/publication-jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel one queued publication job */
+        post: operations["apps_api_admin_publication_jobs_cancel_publication_job"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1982,6 +2647,76 @@ export interface components {
             /** Updatedat */
             updatedAt: string;
         };
+        /** BadgeIn */
+        BadgeIn: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Icon
+             * @default star
+             */
+            icon: string;
+            /** Position */
+            position?: number | null;
+            /** Rule */
+            rule?: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** BadgeOut */
+        BadgeOut: {
+            /** Description */
+            description: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: number;
+            /** Locale */
+            locale: string;
+            /** Position */
+            position: number;
+            /** Rule */
+            rule: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** BadgePatchIn */
+        BadgePatchIn: {
+            /** Description */
+            description?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Icon */
+            icon?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Rule */
+            rule?: {
+                [key: string]: unknown;
+            } | null;
+            /** Slug */
+            slug?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** BlockFieldSpecOut */
         BlockFieldSpecOut: {
             /** Itemfields */
@@ -2011,6 +2746,41 @@ export interface components {
             required?: string[];
             /** Type */
             type: string;
+        };
+        /** BuildRunOut */
+        BuildRunOut: {
+            /** Conclusion */
+            conclusion?: string | null;
+            /** Createdat */
+            createdAt?: string | null;
+            /** Event */
+            event?: string | null;
+            /** Htmlurl */
+            htmlUrl?: string | null;
+            /** Status */
+            status?: string | null;
+        };
+        /** BuildStatusOut */
+        BuildStatusOut: {
+            /** Configured */
+            configured: boolean;
+            /**
+             * Error
+             * @default false
+             */
+            error: boolean;
+            /** Runs */
+            runs?: components["schemas"]["BuildRunOut"][];
+        };
+        /** CancelQueuedIn */
+        CancelQueuedIn: {
+            /** Locale */
+            locale?: string | null;
+        };
+        /** CancelQueuedOut */
+        CancelQueuedOut: {
+            /** Cancelled */
+            cancelled: number;
         };
         /**
          * CaseStudyCollaboratorIn
@@ -2226,6 +2996,55 @@ export interface components {
              */
             publication_approved: boolean;
         };
+        /** ChapterAdminOut */
+        ChapterAdminOut: {
+            /** Courseid */
+            courseId: number;
+            /** Id */
+            id: number;
+            /** Lessoncount */
+            lessonCount: number;
+            /** Position */
+            position: number;
+            /** Slug */
+            slug: string;
+            /** Sourceref */
+            sourceRef: string;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** ChapterIn */
+        ChapterIn: {
+            /** Position */
+            position?: number | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Sourceref
+             * @default
+             */
+            sourceRef: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** ChapterPatchIn */
+        ChapterPatchIn: {
+            /** Slug */
+            slug?: string | null;
+            /** Sourceref */
+            sourceRef?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** CompositionBlockOut */
         CompositionBlockOut: {
             /** Blocktype */
@@ -2421,6 +3240,47 @@ export interface components {
             skipped: number;
         };
         /**
+         * ContentBulkPublishIn
+         * @description Publish many rows: an explicit id list, or every draft/review row.
+         *
+         *     ``all`` publishes draft and review rows (optionally narrowed by ``locale``
+         *     and ``q``) in batches: send ``afterId`` from the previous answer until
+         *     ``done`` is true, so one request never runs unbounded.
+         */
+        ContentBulkPublishIn: {
+            /**
+             * Afterid
+             * @default 0
+             */
+            afterId: number;
+            /**
+             * All
+             * @default false
+             */
+            all: boolean;
+            /** Ids */
+            ids?: number[] | null;
+            /** Locale */
+            locale?: string | null;
+            /** Q */
+            q?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** ContentBulkPublishOut */
+        ContentBulkPublishOut: {
+            /** Done */
+            done: boolean;
+            /** Ids */
+            ids: number[];
+            /** Nextafterid */
+            nextAfterId: number;
+            /** Published */
+            published: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /**
          * ContentCreateIn
          * @description Create payload for any content entity.
          */
@@ -2531,6 +3391,10 @@ export interface components {
         ContentListItemOut: {
             /** Approvalstate */
             approvalState?: string | null;
+            /** Courseslug */
+            courseSlug?: string | null;
+            /** Coursetitle */
+            courseTitle?: string | null;
             /** Id */
             id: number;
             /** Locale */
@@ -2643,6 +3507,13 @@ export interface components {
             status?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** CourseLessonOut */
+        CourseLessonOut: {
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
         };
         /**
          * CurrentDocumentOut
@@ -2761,6 +3632,38 @@ export interface components {
             targetSlug?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** GameSettingsIn */
+        GameSettingsIn: {
+            /** Celebrations */
+            celebrations?: {
+                [key: string]: string;
+            } | null;
+            /** Levelnames */
+            levelNames?: string[] | null;
+            /** Levelstep */
+            levelStep?: number | null;
+            /** Xprules */
+            xpRules?: {
+                [key: string]: number;
+            } | null;
+        };
+        /** GameSettingsOut */
+        GameSettingsOut: {
+            /** Celebrations */
+            celebrations: {
+                [key: string]: string;
+            };
+            /** Levelnames */
+            levelNames: string[];
+            /** Levelstep */
+            levelStep: number;
+            /** Locale */
+            locale: string;
+            /** Xprules */
+            xpRules: {
+                [key: string]: number;
+            };
         };
         /**
          * GraphActivateOut
@@ -2939,6 +3842,79 @@ export interface components {
         HomeModulesRevisionOut: {
             /** Revision */
             revision: string;
+        };
+        /** ImportIn */
+        ImportIn: {
+            /**
+             * Acceptwarnings
+             * @default false
+             */
+            acceptWarnings: boolean;
+            /** Text */
+            text: string;
+        };
+        /** ImportReportOut */
+        ImportReportOut: {
+            /** Chapters */
+            chapters: {
+                [key: string]: unknown;
+            }[];
+            /** Committed */
+            committed?: {
+                [key: string]: unknown;
+            } | null;
+            /** Errors */
+            errors: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Glossary
+             * @default []
+             */
+            glossary: string[];
+            /** Lessons */
+            lessons: {
+                [key: string]: unknown;
+            }[];
+            /** Ok */
+            ok: boolean;
+        };
+        /** LessonLearningIn */
+        LessonLearningIn: {
+            /** Concepts */
+            concepts?: string[] | null;
+            /** Requires */
+            requires?: string[] | null;
+        };
+        /** LessonLearningOut */
+        LessonLearningOut: {
+            /** Concepts */
+            concepts: string[];
+            /**
+             * Contentrepo
+             * @default
+             */
+            contentRepo: string;
+            /** Courselessons */
+            courseLessons: components["schemas"]["CourseLessonOut"][];
+            /** Id */
+            id: number;
+            /** Locale */
+            locale: string;
+            /** Requires */
+            requires: string[];
+            /** Reviewchecks */
+            reviewChecks: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+            twin?: components["schemas"]["TwinOut"] | null;
+        };
+        /** LinkIn */
+        LinkIn: {
+            /** Targetid */
+            targetId: number;
         };
         /**
          * LocaleTranslationOut
@@ -3297,6 +4273,62 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** PairMemberOut */
+        PairMemberOut: {
+            /** Id */
+            id: number;
+            /** Locale */
+            locale: string;
+            /** Publishedat */
+            publishedAt: string | null;
+            /** Reviewchecks */
+            reviewChecks: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+        };
+        /** ParityIn */
+        ParityIn: {
+            /**
+             * En
+             * @default
+             */
+            en: string;
+            /**
+             * Fa
+             * @default
+             */
+            fa: string;
+        };
+        /** ParityIssueOut */
+        ParityIssueOut: {
+            /** Code */
+            code: string;
+            /** Line */
+            line?: number | null;
+            /** Locale */
+            locale?: string | null;
+            /** Message */
+            message: string;
+        };
+        /** ParityOut */
+        ParityOut: {
+            /** Issues */
+            issues: components["schemas"]["ParityIssueOut"][];
+            /** Ok */
+            ok: boolean;
+        };
+        /**
+         * PasswordChangeIn
+         * @description Change the signed-in staff user's own password.
+         */
+        PasswordChangeIn: {
+            /** Currentpassword */
+            currentPassword: string;
+            /** Newpassword */
+            newPassword: string;
+        };
         /**
          * PreviewLinkOut
          * @description Short-lived public preview share URL.
@@ -3459,16 +4491,43 @@ export interface components {
             /** Updatedat */
             updatedAt: string;
         };
+        /** PublishPairIn */
+        PublishPairIn: {
+            /**
+             * Confirmsingle
+             * @default false
+             */
+            confirmSingle: boolean;
+        };
+        /** PublishPairOut */
+        PublishPairOut: {
+            /** Lessons */
+            lessons: components["schemas"]["PairMemberOut"][];
+        };
         /** RecoveryCodesOut */
         RecoveryCodesOut: {
             /** Codes */
             codes: string[];
+        };
+        /** ReorderIn */
+        ReorderIn: {
+            /** Ids */
+            ids?: number[];
         };
         /**
          * RetryJobIn
          * @description Empty payload for job retry.
          */
         RetryJobIn: Record<string, never>;
+        /** ReviewChecksIn */
+        ReviewChecksIn: {
+            /** Answers */
+            answers?: boolean | null;
+            /** Solutions */
+            solutions?: boolean | null;
+            /** Translation */
+            translation?: boolean | null;
+        };
         /** SectionLayoutOut */
         SectionLayoutOut: {
             /** Label */
@@ -3632,6 +4691,49 @@ export interface components {
             /** Slug */
             slug?: string | null;
         };
+        /** TermIn */
+        TermIn: {
+            /**
+             * Definition
+             * @default
+             */
+            definition: string;
+            /** Slug */
+            slug: string;
+            /** Term */
+            term: string;
+            /**
+             * Termalt
+             * @default
+             */
+            termAlt: string;
+        };
+        /** TermOut */
+        TermOut: {
+            /** Courseid */
+            courseId: number;
+            /** Definition */
+            definition: string;
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Term */
+            term: string;
+            /** Termalt */
+            termAlt: string;
+        };
+        /** TermPatchIn */
+        TermPatchIn: {
+            /** Definition */
+            definition?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Term */
+            term?: string | null;
+            /** Termalt */
+            termAlt?: string | null;
+        };
         /**
          * TimelineAdminOut
          * @description Admin projection of one TimelineRecord row.
@@ -3730,6 +4832,19 @@ export interface components {
             ids: number[];
         };
         /**
+         * TranslationOut
+         * @description The other-language version of a course or lesson, and what it could link to.
+         */
+        TranslationOut: {
+            /** Candidates */
+            candidates: components["schemas"]["VersionOut"][];
+            /** Id */
+            id: number;
+            /** Locale */
+            locale: string;
+            twin: components["schemas"]["VersionOut"] | null;
+        };
+        /**
          * TranslationQueueItemOut
          * @description One cross-locale (slug) group with per-locale completeness.
          */
@@ -3755,6 +4870,28 @@ export interface components {
              * @default false
              */
             truncated: boolean;
+        };
+        /** TwinOut */
+        TwinOut: {
+            /** Id */
+            id: number;
+            /** Locale */
+            locale: string;
+            /** Status */
+            status: string;
+        };
+        /** VersionOut */
+        VersionOut: {
+            /** Id */
+            id: number;
+            /** Locale */
+            locale: string;
+            /** Slug */
+            slug: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
         };
     };
     responses: never;
@@ -4618,6 +5755,28 @@ export interface operations {
             };
         };
     };
+    apps_api_admin_api_auth_change_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     apps_api_admin_api_auth_csrf: {
         parameters: {
             query?: never;
@@ -5107,6 +6266,7 @@ export interface operations {
                 q?: string | null;
                 page?: string;
                 pageSize?: string;
+                course?: string | null;
             };
             header?: never;
             path: {
@@ -5175,6 +6335,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContentBulkArchiveOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_content_content_bulk_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentBulkPublishIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentBulkPublishOut"];
                 };
             };
         };
@@ -5374,6 +6560,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentDetailOut"];
                 };
+            };
+        };
+    };
+    apps_api_admin_members_course_enrollments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5604,6 +6810,28 @@ export interface operations {
             };
         };
     };
+    apps_api_admin_graph_graph_version_duplicate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphVersionOut"];
+                };
+            };
+        };
+    };
     apps_api_admin_graph_graph_payload_put: {
         parameters: {
             query?: never;
@@ -5699,6 +6927,716 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    apps_api_admin_learning_delete_badge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                badge_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_learning_update_badge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                badge_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BadgePatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadgeOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_build_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildStatusOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_delete_chapter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chapter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_learning_update_chapter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chapter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChapterPatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterAdminOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_list_chapters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterAdminOut"][];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_create_chapter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChapterIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterAdminOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_reorder_chapters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterAdminOut"][];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_list_terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermOut"][];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_create_term: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_import_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReportOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReportOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReportOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_import_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReportOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_link_course_translation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_create_course_sibling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_course_translation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_get_game_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSettingsOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_update_game_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameSettingsOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_list_badges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadgeOut"][];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_create_badge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BadgeIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadgeOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_delete_term: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_learning_update_term: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermPatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_get_lesson_learning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonLearningOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_put_lesson_learning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonLearningIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonLearningOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_link_lesson_translation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_publish_pair: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPairIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishPairOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_update_review_checks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewChecksIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairMemberOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_create_lesson_sibling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_lesson_translation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_learning_check_lesson_parity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParityIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParityOut"];
+                };
             };
         };
     };
@@ -5930,6 +7868,215 @@ export interface operations {
             };
         };
     };
+    apps_api_admin_members_list_members: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_anonymize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_enroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_api_admin_members_member_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_api_admin_members_member_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+                area: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_api_admin_members_member_resend_verification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     apps_api_admin_health_content_health: {
         parameters: {
             query?: never;
@@ -5995,7 +8142,53 @@ export interface operations {
             };
         };
     };
+    apps_api_admin_publication_jobs_cancel_queued_publication_jobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelQueuedIn"] | null;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelQueuedOut"];
+                };
+            };
+        };
+    };
     apps_api_admin_publication_jobs_get_publication_job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationJobOut"];
+                };
+            };
+        };
+    };
+    apps_api_admin_publication_jobs_cancel_publication_job: {
         parameters: {
             query?: never;
             header?: never;

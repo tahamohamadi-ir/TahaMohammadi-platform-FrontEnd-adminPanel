@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { DateText } from '@/components/ui/DateText'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import {
   Dialog,
@@ -43,10 +43,28 @@ export function entityLabel(entity: string): string {
  * every backend content entity; every row links into the shared editor. */
 export function ContentListPage({ entity }: { entity: string }) {
   const { user } = useAuth()
-  const [locale, setLocale] = useState('')
-  const [status, setStatus] = useState('')
-  const [q, setQ] = useState('')
-  const [page, setPage] = useState(1)
+  // Filters live in the URL so "back" from a record keeps them.
+  const [params, setParams] = useSearchParams()
+  const locale = params.get('locale') ?? ''
+  const status = params.get('status') ?? ''
+  const q = params.get('q') ?? ''
+  const isLesson = entity === 'lesson'
+  const course = isLesson ? (params.get('course') ?? '') : ''
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  function setParam(key: string, value: string) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        if (key !== 'page') next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
+  }
+  const setPage = (value: number) =>
+    setParam('page', value > 1 ? String(value) : '')
   const [selected, setSelected] = useState<number[]>([])
   const [confirmBulk, setConfirmBulk] = useState(false)
   const [bulkMessage, setBulkMessage] = useState<string | null>(null)
@@ -59,9 +77,21 @@ export function ContentListPage({ entity }: { entity: string }) {
     locale: locale || undefined,
     status: status || undefined,
     q: q || undefined,
+    course: course || undefined,
     page,
     pageSize: 20,
   })
+  const courses = useContentList(
+    'course',
+    { locale: locale || undefined, pageSize: 100 },
+    { enabled: isLesson },
+  )
+  // One option per course slug: fa and en rows share it.
+  const courseOptions = [
+    ...new Map(
+      (courses.data?.items ?? []).map((item) => [item.slug, item.title]),
+    ),
+  ].map(([value, label]) => ({ value, label }))
   const bulkEnabled = user?.featureFlags?.['admin_bulk_archive'] === true
 
   const data = list.data
@@ -171,19 +201,13 @@ export function ContentListPage({ entity }: { entity: string }) {
           id="content-search"
           label="Search"
           value={q}
-          onChange={(value) => {
-            setQ(value)
-            setPage(1)
-          }}
+          onChange={(value) => setParam('q', value)}
         />
         <SelectField
           id="content-locale"
           label="Locale"
           value={locale}
-          onChange={(value) => {
-            setLocale(value)
-            setPage(1)
-          }}
+          onChange={(value) => setParam('locale', value)}
           options={[
             { value: '', label: 'All locales' },
             { value: 'en', label: 'English' },
@@ -194,15 +218,21 @@ export function ContentListPage({ entity }: { entity: string }) {
           id="content-status"
           label="Status"
           value={status}
-          onChange={(value) => {
-            setStatus(value)
-            setPage(1)
-          }}
+          onChange={(value) => setParam('status', value)}
           options={[
             { value: '', label: 'All statuses' },
             ...CONTENT_STATUSES.map((value) => ({ value, label: value })),
           ]}
         />
+        {isLesson ? (
+          <SelectField
+            id="content-course"
+            label="Course"
+            value={course}
+            onChange={(value) => setParam('course', value)}
+            options={[{ value: '', label: 'All courses' }, ...courseOptions]}
+          />
+        ) : null}
       </div>
 
       {list.isPending ? (
@@ -262,7 +292,12 @@ export function ContentListPage({ entity }: { entity: string }) {
           <button
             type="button"
             className="admin-button admin-button--secondary"
-            disabled={bulkPending}
+            disabled={bulkPending || course !== ''}
+            title={
+              course
+                ? 'Publishing all drafts ignores the course filter. Select rows instead.'
+                : undefined
+            }
             onClick={() => setConfirmPublish('all')}
           >
             Publish all drafts
@@ -319,6 +354,17 @@ export function ContentListPage({ entity }: { entity: string }) {
                 header: 'Slug',
                 render: (row) => <span dir="ltr">{row.slug}</span>,
               },
+              ...(isLesson
+                ? [
+                    {
+                      key: 'course',
+                      header: 'Course',
+                      render: (row: { courseTitle?: string | null }) => (
+                        <span dir="auto">{row.courseTitle ?? '—'}</span>
+                      ),
+                    },
+                  ]
+                : []),
               {
                 key: 'status',
                 header: 'Status',
@@ -339,7 +385,7 @@ export function ContentListPage({ entity }: { entity: string }) {
               type="button"
               className="admin-button admin-button--secondary"
               disabled={page <= 1}
-              onClick={() => setPage((current) => current - 1)}
+              onClick={() => setPage(page - 1)}
             >
               Previous page
             </button>
@@ -350,7 +396,7 @@ export function ContentListPage({ entity }: { entity: string }) {
               type="button"
               className="admin-button admin-button--secondary"
               disabled={page >= totalPages}
-              onClick={() => setPage((current) => current + 1)}
+              onClick={() => setPage(page + 1)}
             >
               Next page
             </button>
