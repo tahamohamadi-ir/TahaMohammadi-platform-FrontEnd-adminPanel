@@ -101,4 +101,24 @@ describe('DashboardPage health (ADMIN-140)', () => {
     })
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
   })
+
+  it('does not blame the backend when the session still needs a code', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        Promise.resolve(
+          String(url).includes('/auth/me')
+            ? jsonResponse({ ...ME, mfaEnrolled: true, otpVerified: false })
+            : jsonResponse({ code: 'OTP_REQUIRED', message: 'no' }, 403),
+        ),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    renderDashboard()
+    await screen.findByText('Admin')
+    await waitFor(() => {
+      expect(screen.queryByRole('status', { name: /loading/i })).toBeNull()
+      expect(screen.queryByText('Loading dashboard…')).toBeNull()
+    })
+    expect(screen.queryByText('Dashboard unavailable')).toBeNull()
+  })
 })

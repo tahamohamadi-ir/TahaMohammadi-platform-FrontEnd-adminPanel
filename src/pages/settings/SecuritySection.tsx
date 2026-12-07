@@ -169,6 +169,9 @@ export function SecuritySection() {
             Two-step sign-in is <strong>on</strong>. Unused recovery codes:{' '}
             {mfa.unusedRecoveryCodes}.
           </p>
+          <p className="muted">
+            While it is off, your password alone opens the panel.
+          </p>
           <TextField
             id="mfa-disable-code"
             label="Authenticator or recovery code (to turn it off)"

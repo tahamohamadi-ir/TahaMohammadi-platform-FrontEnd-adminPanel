@@ -28,12 +28,12 @@ const ME = {
   featureFlags: {},
 }
 
-function renderShell(path = '/content/article/42') {
+function renderShell(path = '/content/article/42', me: typeof ME = ME) {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation(() =>
       Promise.resolve(
-        new Response(JSON.stringify(ME), {
+        new Response(JSON.stringify(me), {
           status: 200,
           headers: { 'content-type': 'application/json' },
         }),
@@ -129,6 +129,23 @@ describe('AppShell (Phase 6)', () => {
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('dir', 'ltr')
     })
+  })
+
+  it('asks to sign in again only when two-step is on and unverified', async () => {
+    renderShell('/dashboard', { ...ME, otpVerified: false })
+    expect(
+      await screen.findByText('Enter your sign-in code'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows no two-step notice while it is off', async () => {
+    renderShell('/dashboard', {
+      ...ME,
+      mfaEnrolled: false,
+      otpVerified: false,
+    })
+    await sidebarReady()
+    expect(screen.queryByText('Enter your sign-in code')).toBeNull()
   })
 
   it('collapses the desktop sidebar from the topbar', async () => {
