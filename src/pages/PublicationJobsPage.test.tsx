@@ -139,4 +139,52 @@ describe('PublicationJobsPage (PU-12-jobs)', () => {
       expect(retryCalled).toBe(true)
     })
   })
+
+  it('cancels a queued job from its Actions cell', async () => {
+    let cancelled = false
+    const queued = {
+      ...JOBS_DATA.items[1],
+      id: 'job-q',
+      state: 'queued',
+      errorCode: null,
+    }
+    stubJobs((url, init) => {
+      if (
+        url.includes('/publication-jobs/job-q/cancel') &&
+        init?.method === 'POST'
+      ) {
+        cancelled = true
+        return jsonResponse({ ...queued, state: 'cancelled' })
+      }
+      if (url.includes('/publication-jobs?'))
+        return jsonResponse({ count: 1, items: [queued] })
+      return null
+    })
+    renderJobs()
+    fireEvent.click(
+      await screen.findByRole('button', { name: /cancel job job-q/i }),
+    )
+    await waitFor(() => expect(cancelled).toBe(true))
+  })
+
+  it('cancels all queued jobs after a confirm', async () => {
+    let body: unknown = null
+    stubJobs((url, init) => {
+      if (url.includes('/publication-jobs/cancel-queued')) {
+        body = JSON.parse(String(init?.body))
+        return jsonResponse({ cancelled: 5 })
+      }
+      return null
+    })
+    renderJobs()
+    await screen.findByText('job-uuid-1')
+    fireEvent.click(screen.getByRole('button', { name: /cancel all queued/i }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: /confirm cancel/i }),
+    )
+    expect(
+      await screen.findByText(/cancelled 5 queued job/i),
+    ).toBeInTheDocument()
+    expect(body).toEqual({})
+  })
 })

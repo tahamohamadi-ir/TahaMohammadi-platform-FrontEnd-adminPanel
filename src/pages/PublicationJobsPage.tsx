@@ -3,14 +3,14 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { DateText } from '@/components/ui/DateText'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { Notice, SelectField } from '@/components/ui/primitives'
+import { Dialog, Notice, SelectField } from '@/components/ui/primitives'
 import { AdminApiError, adminJson } from '@/lib/api/auth'
 import { EmptyState, LoadingState } from '@/components/ui/states'
 import { SendIcon } from 'lucide-react'
 
 export interface PublicationJobOut {
   id: string
-  state: 'queued' | 'running' | 'completed' | 'failed' | string
+  state: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | string
   locale: string | null
   requestedRevision: string
   deployedRevision: string | null
@@ -45,6 +45,8 @@ export function PublicationJobsPage() {
   const [page, setPage] = useState(1)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [confirmCancelAll, setConfirmCancelAll] = useState(false)
+  const [bulkPending, setBulkPending] = useState(false)
 
   const queryKey = [
     'publication-jobs',
@@ -95,6 +97,100 @@ export function PublicationJobsPage() {
     },
   })
 
+  const cancelMutation = useMutation({
+    mutationFn: async (job: PublicationJobOut) =>
+      adminJson<PublicationJobOut>(`/publication-jobs/${job.id}/cancel`, {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      setMessage('Job cancelled.')
+      setError(null)
+      void queryClient.invalidateQueries({ queryKey: ['publication-jobs'] })
+    },
+    onError: (caught) => {
+      setMessage(null)
+      setError(
+        caught instanceof AdminApiError
+          ? caught.message
+          : 'Failed to cancel the job.',
+      )
+    },
+  })
+
+  async function cancelAllQueued() {
+    setBulkPending(true)
+    try {
+      const result = await adminJson<{ cancelled: number }>(
+        '/publication-jobs/cancel-queued',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            localeFilter === 'all' ? {} : { locale: localeFilter },
+          ),
+        },
+      )
+      setMessage(`Cancelled ${result.cancelled} queued job(s).`)
+      setError(null)
+    } catch (caught) {
+      setMessage(null)
+      setError(
+        caught instanceof AdminApiError
+          ? caught.message
+          : 'Failed to cancel queued jobs.',
+      )
+    } finally {
+      setConfirmCancelAll(false)
+      setBulkPending(false)
+      void queryClient.invalidateQueries({ queryKey: ['publication-jobs'] })
+    }
+  }
+
+  async function retryAllFailed() {
+    setBulkPending(true)
+    try {
+      const params = new URLSearchParams({
+        page: '1',
+        page_size: '50',
+        state: 'failed',
+      })
+      if (localeFilter !== 'all') params.set('locale', localeFilter)
+      const failed = await adminJson<PublicationJobListOut>(
+        `/publication-jobs?${params.toString()}`,
+      )
+      for (const job of failed.items) {
+        await adminJson<PublicationJobOut>(
+          `/publication-jobs/${job.id}/retry`,
+          {
+            method: 'POST',
+            headers: {
+              'If-Match': job.updatedAt,
+              'Idempotency-Key': `retry-${job.id}-${Date.now()}`,
+            },
+          },
+        )
+      }
+      setMessage(
+        `Re-queued ${failed.items.length} failed job(s)${
+          failed.count > failed.items.length
+            ? ` of ${failed.count}; run it again for the rest`
+            : ''
+        }.`,
+      )
+      setError(null)
+    } catch (caught) {
+      setMessage(null)
+      setError(
+        caught instanceof AdminApiError
+          ? caught.message
+          : 'Failed to retry failed jobs.',
+      )
+    } finally {
+      setBulkPending(false)
+      void queryClient.invalidateQueries({ queryKey: ['publication-jobs'] })
+    }
+  }
+
   return (
     <main className="page">
       <h1>Publication jobs</h1>
@@ -137,8 +233,9 @@ export function PublicationJobsPage() {
             { value: 'all', label: 'All states' },
             { value: 'queued', label: 'Queued' },
             { value: 'running', label: 'Running' },
-            { value: 'completed', label: 'Completed' },
+            { value: 'succeeded', label: 'Succeeded' },
             { value: 'failed', label: 'Failed' },
+            { value: 'cancelled', label: 'Cancelled' },
           ]}
         />
         <SelectField
@@ -162,6 +259,22 @@ export function PublicationJobsPage() {
           disabled={jobsQuery.isFetching}
         >
           {jobsQuery.isFetching ? 'Refreshing…' : 'Refresh jobs'}
+        </button>
+        <button
+          type="button"
+          className="admin-button admin-button--secondary"
+          onClick={() => setConfirmCancelAll(true)}
+          disabled={bulkPending}
+        >
+          Cancel all queued
+        </button>
+        <button
+          type="button"
+          className="admin-button admin-button--secondary"
+          onClick={() => void retryAllFailed()}
+          disabled={bulkPending}
+        >
+          Retry all failed
         </button>
       </div>
 
@@ -304,6 +417,16 @@ export function PublicationJobsPage() {
                         >
                           {retryMutation.isPending ? 'Retrying…' : 'Retry'}
                         </button>
+                      ) : job.state === 'queued' ? (
+                        <button
+                          type="button"
+                          className="admin-button admin-button--secondary"
+                          aria-label={`Cancel job ${job.id}`}
+                          disabled={cancelMutation.isPending}
+                          onClick={() => cancelMutation.mutate(job)}
+                        >
+                          Cancel
+                        </button>
                       ) : (
                         <span className="muted">—</span>
                       )}
@@ -340,6 +463,26 @@ export function PublicationJobsPage() {
           </nav>
         </div>
       ) : null}
+      <Dialog
+        title="Cancel all queued jobs?"
+        open={confirmCancelAll}
+        onClose={() => setConfirmCancelAll(false)}
+      >
+        <p>
+          Every queued job
+          {localeFilter === 'all' ? '' : ` in ${localeFilter}`} is cancelled.
+          Jobs a runner already started are not touched. Content stays
+          published; only the pending site rebuild requests are dropped.
+        </p>
+        <button
+          type="button"
+          className="admin-button"
+          disabled={bulkPending}
+          onClick={() => void cancelAllQueued()}
+        >
+          Confirm cancel
+        </button>
+      </Dialog>
     </main>
   )
 }
