@@ -10,6 +10,8 @@ const FA: Record<string, string> = {
   queued: 'در صف',
   running: 'در حال اجرا',
   completed: 'کامل‌شده',
+  succeeded: 'موفق',
+  cancelled: 'لغوشده',
   failed: 'ناموفق',
   not_requested: 'درخواست نشده',
   blocked: 'مسدود',
