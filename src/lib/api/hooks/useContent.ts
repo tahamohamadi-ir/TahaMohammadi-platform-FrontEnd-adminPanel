@@ -15,14 +15,20 @@ import {
 } from '@/lib/api/content'
 import { queryKeys } from '@/lib/query/keys'
 
-export function useContentList(entity: string, params: ContentListParams) {
+export function useContentList(
+  entity: string,
+  params: ContentListParams,
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
+    enabled: options.enabled ?? true,
     queryKey: queryKeys.content.list(entity, {
       locale: params.locale,
       status: params.status,
       q: params.q,
       page: params.page,
       pageSize: params.pageSize,
+      course: params.course,
     }),
     queryFn: () => listContent(entity, params),
   })

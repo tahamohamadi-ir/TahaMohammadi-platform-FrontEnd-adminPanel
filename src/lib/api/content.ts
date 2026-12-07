@@ -73,6 +73,8 @@ export interface ContentListParams {
   q?: string
   page?: number
   pageSize?: number
+  /** Course slug; the backend accepts it for lessons only. */
+  course?: string
 }
 
 export function contentListPath(
@@ -83,6 +85,7 @@ export function contentListPath(
   if (params.locale) search.set('locale', params.locale)
   if (params.status) search.set('status', params.status)
   if (params.q) search.set('q', params.q)
+  if (params.course) search.set('course', params.course)
   if (params.page !== undefined) search.set('page', String(params.page))
   if (params.pageSize !== undefined) {
     search.set('pageSize', String(params.pageSize))

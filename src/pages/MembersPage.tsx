@@ -109,7 +109,10 @@ export function MembersPage() {
       </p>
 
       {stats.data ? (
-        <section className="flex flex-wrap gap-3" aria-label="Member counts">
+        <section
+          className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3"
+          aria-label="Member counts"
+        >
           <StatCard label="Members" value={stats.data.total} />
           <StatCard label="Active" value={stats.data.byState.active ?? 0} />
           <StatCard
