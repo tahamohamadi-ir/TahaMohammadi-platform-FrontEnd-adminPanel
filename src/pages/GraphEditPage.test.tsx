@@ -419,3 +419,23 @@ describe('GraphEditPage read-only version', () => {
     expect(screen.getByRole('button', { name: 'Save payload' })).toBeDisabled()
   })
 })
+
+describe('GraphEditPage unsaved work', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('flags unsaved changes and blocks activation until they are saved', async () => {
+    stubGraph()
+    renderEdit()
+    const label = await screen.findByDisplayValue('Human impact')
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument()
+    fireEvent.change(label, { target: { value: 'Changed' } })
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Activate' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save payload' }))
+    await waitFor(() =>
+      expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument(),
+    )
+  })
+})

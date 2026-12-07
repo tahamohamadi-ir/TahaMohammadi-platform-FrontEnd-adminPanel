@@ -1,4 +1,10 @@
-import { useState } from 'react'
+import {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import {
@@ -55,6 +61,16 @@ export function GraphEditPage() {
     edges: GraphEdge[]
     groups: GraphGroup[]
   } | null>(null)
+  // The draft object last accepted by the server; anything newer is unsaved.
+  const [savedDraft, setSavedDraft] = useState<typeof draft>(null)
+  const dirty = draft !== null && draft !== savedDraft
+  const [validationRun, setValidationRun] = useState(false)
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -357,6 +373,7 @@ export function GraphEditPage() {
         },
         ifMatch: data.updatedAt,
       })
+      setSavedDraft(draft)
       setMessage('Payload saved.')
     } catch (caught) {
       if (caught instanceof AdminApiError && caught.kind === 'conflict') {
@@ -555,14 +572,17 @@ export function GraphEditPage() {
                             />
                           </td>
                           <td>
-                            <div className="grid grid-cols-2 gap-1">
+                            <div className="grid grid-cols-2 gap-2" dir="ltr">
                               <button
                                 type="button"
                                 className="admin-button admin-button--secondary"
                                 aria-label={`Nudge ${nodeId} left`}
                                 onClick={() => nudgeNode(index, -10, 0)}
                               >
-                                ← Left
+                                <ArrowLeftIcon
+                                  className="size-4"
+                                  aria-hidden="true"
+                                />
                               </button>
                               <button
                                 type="button"
@@ -570,7 +590,10 @@ export function GraphEditPage() {
                                 aria-label={`Nudge ${nodeId} right`}
                                 onClick={() => nudgeNode(index, 10, 0)}
                               >
-                                → Right
+                                <ArrowRightIcon
+                                  className="size-4"
+                                  aria-hidden="true"
+                                />
                               </button>
                               <button
                                 type="button"
@@ -578,7 +601,10 @@ export function GraphEditPage() {
                                 aria-label={`Nudge ${nodeId} up`}
                                 onClick={() => nudgeNode(index, 0, -10)}
                               >
-                                ↑ Up
+                                <ArrowUpIcon
+                                  className="size-4"
+                                  aria-hidden="true"
+                                />
                               </button>
                               <button
                                 type="button"
@@ -586,7 +612,10 @@ export function GraphEditPage() {
                                 aria-label={`Nudge ${nodeId} down`}
                                 onClick={() => nudgeNode(index, 0, 10)}
                               >
-                                ↓ Down
+                                <ArrowDownIcon
+                                  className="size-4"
+                                  aria-hidden="true"
+                                />
                               </button>
                             </div>
                           </td>
@@ -921,7 +950,7 @@ export function GraphEditPage() {
           </fieldset>
 
           {/* Save & Activate Actions */}
-          <p className="admin-actions mt-8">
+          <p className="admin-actions admin-savebar">
             <button
               type="button"
               className="admin-button"
@@ -934,11 +963,19 @@ export function GraphEditPage() {
               <button
                 type="button"
                 className="admin-button admin-button--secondary"
-                disabled={activate.isPending}
+                disabled={activate.isPending || dirty}
+                title={
+                  dirty ? 'Save the payload before activating.' : undefined
+                }
                 onClick={() => void handleActivate()}
               >
                 Activate
               </button>
+            ) : null}
+            {dirty ? (
+              <span role="status" className="admin-meta self-center">
+                Unsaved changes
+              </span>
             ) : null}
           </p>
 
@@ -948,7 +985,10 @@ export function GraphEditPage() {
             <button
               type="button"
               className="admin-button admin-button--secondary"
-              onClick={() => void validation.refetch()}
+              onClick={() => {
+                setValidationRun(true)
+                void validation.refetch()
+              }}
             >
               Run validation
             </button>
@@ -964,7 +1004,7 @@ export function GraphEditPage() {
                   ))}
                 </ul>
               </Notice>
-            ) : validation.data ? (
+            ) : validationRun && validation.data ? (
               <p role="status">Validator reports no issues.</p>
             ) : null}
           </section>
