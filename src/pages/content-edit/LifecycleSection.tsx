@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Dialog, Notice, TextField } from '@/components/ui/primitives'
+import { useCopy } from '@/lib/i18n/copy'
 import { canTransition } from '@/pages/content-edit/lifecycle-transitions'
 
 /** Lifecycle transitions (review / publish / schedule / archive). Publish and
@@ -21,6 +22,7 @@ export function LifecycleSection({
   const [confirmPublish, setConfirmPublish] = useState(false)
   const [confirmSchedule, setConfirmSchedule] = useState(false)
   const [confirmArchive, setConfirmArchive] = useState(false)
+  const t = useCopy()
   const can = (to: string) => canTransition(currentStatus, to)
   // One primary action per state: review → Publish, otherwise the next step.
   const publishIsPrimary = currentStatus === 'review'
@@ -49,7 +51,7 @@ export function LifecycleSection({
             disabled={busy}
             onClick={() => void runTransition('draft')}
           >
-            Back to draft
+            {t('backToDraft')}
           </button>
         ) : null}
         {can('review') ? (
@@ -63,7 +65,7 @@ export function LifecycleSection({
             disabled={busy}
             onClick={() => void runTransition('review')}
           >
-            Submit for review
+            {t('submitForReview')}
           </button>
         ) : null}
         {can('published') && approvalBlocked ? (
@@ -83,7 +85,7 @@ export function LifecycleSection({
             disabled={busy || approvalBlocked}
             onClick={() => setConfirmPublish(true)}
           >
-            Publish
+            {t('publish')}
           </button>
         ) : null}
         {can('scheduled') ? (
@@ -93,7 +95,7 @@ export function LifecycleSection({
             disabled={busy}
             onClick={() => setConfirmSchedule(true)}
           >
-            Schedule
+            {t('schedule')}
           </button>
         ) : null}
         {can('archived') ? (
@@ -103,7 +105,7 @@ export function LifecycleSection({
             disabled={busy}
             onClick={() => setConfirmArchive(true)}
           >
-            Archive
+            {t('archive')}
           </button>
         ) : null}
       </div>

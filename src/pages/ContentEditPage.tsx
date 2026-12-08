@@ -26,6 +26,7 @@ import {
   useRestoreContentRevision,
 } from '@/lib/api/hooks/useContentRevisions'
 import { entitySupportsPreview } from '@/lib/api/preview'
+import { useCopy } from '@/lib/i18n/copy'
 import { FamilyEditor } from '@/pages/content-edit/FamilyEditorSection'
 import { HistorySection } from '@/pages/content-edit/HistorySection'
 import { LifecycleSection } from '@/pages/content-edit/LifecycleSection'
@@ -46,6 +47,7 @@ import { familyEditorKeys } from '@/components/editor/family-keys'
  * `pages/content-edit/`. */
 export function ContentEditPage({ entity }: { entity: string }) {
   const params = useParams()
+  const t = useCopy()
   const navigate = useNavigate()
   const idFromRoute = params.id ? Number(params.id) : undefined
   const isEdit = idFromRoute !== undefined && !Number.isNaN(idFromRoute)
@@ -221,22 +223,22 @@ export function ContentEditPage({ entity }: { entity: string }) {
       <h1>{isEdit ? `Edit ${noun}` : `New ${noun}`}</h1>
 
       {isEdit && detail.isPending ? (
-        <LoadingState label="Loading…" variant="form" rows={5} />
+        <LoadingState label={t('loading')} variant="form" rows={5} />
       ) : null}
       {isEdit && detail.error ? (
         <Notice tone="error" title="Content unavailable">
-          The backend did not answer.{' '}
+          {t('backendSilent')}{' '}
           <button
             type="button"
             className="admin-button admin-button--secondary"
             onClick={() => void detail.refetch()}
           >
-            Retry
+            {t('retry')}
           </button>
         </Notice>
       ) : null}
       {conflict ? (
-        <Notice tone="error" title="Changed elsewhere">
+        <Notice tone="error" title={t('changedElsewhere')}>
           This record was updated after you loaded it. Your changes were not
           applied.{' '}
           <button
@@ -247,11 +249,11 @@ export function ContentEditPage({ entity }: { entity: string }) {
               void detail.refetch()
             }}
           >
-            Reload latest
+            {t('reloadLatest')}
           </button>
         </Notice>
       ) : null}
-      {saved ? <Notice tone="success" title="Saved" /> : null}
+      {saved ? <Notice tone="success" title={t('saved')} /> : null}
       {actionError ? (
         <Notice tone="error" title="Action failed">
           {actionError}
@@ -283,13 +285,13 @@ export function ContentEditPage({ entity }: { entity: string }) {
             >
               <TextField
                 id="title"
-                label="Title"
+                label={t('title')}
                 defaultValue={data?.title}
                 error={issues.find((issue) => issue.field === 'title')?.message}
               />
               <TextField
                 id="slug"
-                label="Slug"
+                label={t('slug')}
                 defaultValue={data?.slug}
                 error={issues.find((issue) => issue.field === 'slug')?.message}
               />
@@ -310,7 +312,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
               )}
               <SelectField
                 id="status"
-                label="Status"
+                label={t('status')}
                 defaultValue={data?.status ?? 'draft'}
                 options={metadataStatusOptions(data?.status)}
               />
@@ -330,7 +332,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
                     className="admin-button"
                     disabled={busy}
                   >
-                    {busy ? 'Saving…' : 'Save'}
+                    {busy ? t('saving') : t('save')}
                   </button>
                 </p>
               ) : null}
@@ -376,7 +378,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
                 className="admin-button"
                 disabled={busy}
               >
-                {busy ? 'Saving…' : 'Save'}
+                {busy ? t('saving') : t('save')}
               </button>
             </p>
           ) : null}
