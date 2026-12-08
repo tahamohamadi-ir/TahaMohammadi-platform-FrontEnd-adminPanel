@@ -8,6 +8,7 @@ import {
   TextareaField,
   TextField,
 } from '@/components/ui/primitives'
+import { useTr, type Translate } from '@/lib/i18n/copy'
 import { EmptyState, LoadingState } from '@/components/ui/states'
 import { AdminApiError } from '@/lib/api/auth'
 import {
@@ -50,9 +51,9 @@ const RULE_LABELS: Record<string, string> = {
   chapter_mastered: 'Every quiz of a chapter right on the first try',
 }
 
-function errorText(e: unknown): string {
+function errorText(e: unknown, tr: Translate): string {
   if (e instanceof AdminApiError) return e.message
-  return e instanceof Error ? e.message : 'Request failed.'
+  return e instanceof Error ? e.message : tr('Request failed.')
 }
 
 function ruleText(rule: BadgeRule): string {
@@ -64,13 +65,15 @@ function ruleText(rule: BadgeRule): string {
 
 /** Learning game settings and badges (Learning v2 A4-01). */
 export function LearningGamePage() {
+  const tr = useTr()
   const [locale, setLocale] = useState<'en' | 'fa'>('fa')
   return (
     <section className="admin-section" aria-labelledby="game-title">
-      <h1 id="game-title">Learning game</h1>
+      <h1 id="game-title">{tr('Learning game')}</h1>
       <p className="admin-meta">
-        XP, levels, celebrations and badges shown to readers of the courses.
-        Changes reach the site on the next build.
+        {tr(
+          'XP, levels, celebrations and badges shown to readers of the courses. Changes reach the site on the next build.',
+        )}
       </p>
       <LocaleTabs locale={locale} onChange={setLocale} />
       <SettingsForm key={`s-${locale}`} locale={locale} />
@@ -80,6 +83,7 @@ export function LearningGamePage() {
 }
 
 function SettingsForm({ locale }: { locale: string }) {
+  const tr = useTr()
   const qc = useQueryClient()
   const query = useQuery({
     queryKey: ['learning-game', locale],
@@ -103,21 +107,21 @@ function SettingsForm({ locale }: { locale: string }) {
       qc.setQueryData(['learning-game', locale], data)
       setNotice({ ok: true, text: 'Saved.' })
     },
-    onError: (e) => setNotice({ ok: false, text: errorText(e) }),
+    onError: (e) => setNotice({ ok: false, text: errorText(e, tr) }),
   })
   if (query.isLoading || !draft)
     return <LoadingState label="Loading settings" />
   if (query.isError)
     return (
-      <Notice tone="error" title="Could not load settings">
-        {errorText(query.error)}
+      <Notice tone="error" title={tr('Could not load settings')}>
+        {errorText(query.error, tr)}
       </Notice>
     )
 
   return (
     <form
       className="admin-panel"
-      aria-label="Game settings"
+      aria-label={tr('Game settings')}
       onSubmit={(event) => {
         event.preventDefault()
         setNotice(null)
@@ -132,7 +136,7 @@ function SettingsForm({ locale }: { locale: string }) {
         })
       }}
     >
-      <h2>XP rules</h2>
+      <h2>{tr('XP rules')}</h2>
       <div className="admin-section">
         {XP_KEYS.map((k) => (
           <TextField
@@ -150,22 +154,24 @@ function SettingsForm({ locale }: { locale: string }) {
           />
         ))}
       </div>
-      <h2>Levels</h2>
+      <h2>{tr('Levels')}</h2>
       <TextField
         id="level-step"
-        label="XP per level"
+        label={tr('XP per level')}
         type="number"
         value={String(draft.levelStep)}
         onChange={(v) => setDraft({ ...draft, levelStep: Number(v) || 0 })}
       />
       <TextareaField
         id="level-names"
-        label="Level names, one per line (the last one repeats for higher levels)"
+        label={tr(
+          'Level names, one per line (the last one repeats for higher levels)',
+        )}
         rows={10}
         value={levels}
         onChange={setLevels}
       />
-      <h2>Celebration text</h2>
+      <h2>{tr('Celebration text')}</h2>
       <p className="admin-meta">
         Placeholders: lesson {'{xp}'}, badge {'{title}'}, level {'{n}'} and{' '}
         {'{name}'}.
@@ -192,7 +198,7 @@ function SettingsForm({ locale }: { locale: string }) {
         className="admin-button admin-button"
         disabled={save.isPending}
       >
-        Save settings
+        {tr('Save settings')}
       </button>
     </form>
   )
@@ -208,6 +214,7 @@ const EMPTY_BADGE: BadgeIn = {
 }
 
 function BadgeTable({ locale }: { locale: string }) {
+  const tr = useTr()
   const qc = useQueryClient()
   const key = ['learning-badges', locale]
   const query = useQuery({ queryKey: key, queryFn: () => listBadges(locale) })
@@ -225,7 +232,7 @@ function BadgeTable({ locale }: { locale: string }) {
       setEditing(null)
       refresh()
     },
-    onError: (e) => setError(errorText(e)),
+    onError: (e) => setError(errorText(e, tr)),
   })
   const remove = useMutation({
     mutationFn: (id: number) => deleteBadge(id),
@@ -235,19 +242,19 @@ function BadgeTable({ locale }: { locale: string }) {
     },
     onError: (e) => {
       setPendingDelete(null)
-      setError(errorText(e))
+      setError(errorText(e, tr))
     },
   })
   const toggle = useMutation({
     mutationFn: (b: Badge) => updateBadge(b.id, { enabled: !b.enabled }),
     onSuccess: refresh,
-    onError: (e) => setError(errorText(e)),
+    onError: (e) => setError(errorText(e, tr)),
   })
   const rows = query.data ?? []
 
   return (
     <section aria-labelledby="badges-title">
-      <h2 id="badges-title">Badges</h2>
+      <h2 id="badges-title">{tr('Badges')}</h2>
       {error ? <Notice tone="error" title={error} /> : null}
       {query.isLoading ? (
         <LoadingState label="Loading badges" />
@@ -255,12 +262,12 @@ function BadgeTable({ locale }: { locale: string }) {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Badge</th>
-              <th>Icon</th>
-              <th>Rule</th>
-              <th>On</th>
+              <th>{tr('Badge')}</th>
+              <th>{tr('Icon')}</th>
+              <th>{tr('Rule')}</th>
+              <th>{tr('On')}</th>
               <th>
-                <span className="admin-small">Actions</span>
+                <span className="admin-small">{tr('Actions')}</span>
               </th>
             </tr>
           </thead>
@@ -282,7 +289,7 @@ function BadgeTable({ locale }: { locale: string }) {
                 <td>
                   <input
                     type="checkbox"
-                    aria-label={`Enable ${b.title}`}
+                    aria-label={tr('Enable {title}', { title: b.title })}
                     checked={b.enabled}
                     onChange={() => toggle.mutate(b)}
                   />
@@ -306,14 +313,14 @@ function BadgeTable({ locale }: { locale: string }) {
                       })
                     }}
                   >
-                    Edit
+                    {tr('Edit')}
                   </button>
                   <button
                     type="button"
                     className="admin-button admin-button--secondary text-destructive"
                     onClick={() => setPendingDelete(b)}
                   >
-                    Delete
+                    {tr('Delete')}
                   </button>
                 </td>
               </tr>
@@ -321,10 +328,10 @@ function BadgeTable({ locale }: { locale: string }) {
           </tbody>
         </table>
       ) : (
-        <EmptyState title="No badges yet" />
+        <EmptyState title={tr('No badges yet')} />
       )}
       <Dialog
-        title="Delete this badge?"
+        title={tr('Delete this badge?')}
         open={pendingDelete !== null}
         onClose={() => setPendingDelete(null)}
       >
@@ -338,7 +345,7 @@ function BadgeTable({ locale }: { locale: string }) {
           disabled={remove.isPending}
           onClick={() => pendingDelete && remove.mutate(pendingDelete.id)}
         >
-          Confirm delete
+          {tr('Confirm delete')}
         </button>
       </Dialog>
       <button
@@ -349,10 +356,10 @@ function BadgeTable({ locale }: { locale: string }) {
           setEditing({ id: null, value: { ...EMPTY_BADGE } })
         }}
       >
-        New badge
+        {tr('New badge')}
       </button>
       <Dialog
-        title={editing?.id === null ? 'New badge' : 'Edit badge'}
+        title={editing?.id === null ? tr('New badge') : tr('Edit badge')}
         open={editing !== null}
         onClose={() => setEditing(null)}
       >
@@ -380,6 +387,7 @@ export function BadgeForm({
   onSave: (value: BadgeIn) => void
   onCancel: () => void
 }) {
+  const tr = useTr()
   const [v, setV] = useState<BadgeIn>(value)
   const fields = RULE_FIELDS[v.rule.type] ?? []
   const setRule = (rule: BadgeRule) => setV({ ...v, rule })
@@ -400,33 +408,33 @@ export function BadgeForm({
     >
       <TextField
         id="badge-slug"
-        label="Slug"
+        label={tr('Slug')}
         value={v.slug}
         onChange={(s) => setV({ ...v, slug: s })}
       />
       <TextField
         id="badge-title"
-        label="Title"
+        label={tr('Title')}
         value={v.title}
         onChange={(s) => setV({ ...v, title: s })}
       />
       <TextareaField
         id="badge-description"
-        label="Description"
+        label={tr('Description')}
         rows={2}
         value={v.description}
         onChange={(s) => setV({ ...v, description: s })}
       />
       <SelectField
         id="badge-icon"
-        label="Icon"
+        label={tr('Icon')}
         value={v.icon}
         options={BADGE_ICONS.map((i) => ({ value: i, label: i }))}
         onChange={(s) => setV({ ...v, icon: s })}
       />
       <SelectField
         id="badge-rule"
-        label="Condition"
+        label={tr('Condition')}
         value={v.rule.type}
         options={Object.keys(RULE_FIELDS).map((t) => ({
           value: t,
@@ -456,10 +464,10 @@ export function BadgeForm({
           className="admin-button admin-button"
           disabled={busy}
         >
-          Save badge
+          {tr('Save badge')}
         </button>
         <button type="button" className="admin-button" onClick={onCancel}>
-          Cancel
+          {tr('Cancel')}
         </button>
       </div>
     </form>

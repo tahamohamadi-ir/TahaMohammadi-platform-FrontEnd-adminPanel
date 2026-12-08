@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTr } from '@/lib/i18n/copy'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { DateText } from '@/components/ui/DateText'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -39,6 +40,7 @@ function shortId(id: string) {
  * Distinguishes CMS data saves from asynchronous site deployments.
  * Surfaces pending removals, safe error codes, and idempotent retry. */
 export function PublicationJobsPage() {
+  const tr = useTr()
   const queryClient = useQueryClient()
   const [stateFilter, setStateFilter] = useState<string>('all')
   const [localeFilter, setLocaleFilter] = useState<string>('all')
@@ -193,7 +195,7 @@ export function PublicationJobsPage() {
 
   return (
     <main className="page">
-      <h1>Publication jobs</h1>
+      <h1>{tr('Publication jobs')}</h1>
 
       {/* Save vs. Site Deployment Distinction Banner */}
       <section
@@ -201,7 +203,7 @@ export function PublicationJobsPage() {
         className="admin-panel max-w-4xl bg-muted"
       >
         <h2 id="deployment-explainer" className="text-base">
-          Save vs. Site Deployment
+          {tr('Save vs. Site Deployment')}
         </h2>
         <p className="m-0">
           <strong>CMS Saves</strong> persist content changes immediately to the
@@ -214,7 +216,7 @@ export function PublicationJobsPage() {
 
       {message ? <p role="status">{message}</p> : null}
       {error ? (
-        <Notice tone="error" title="Action failed">
+        <Notice tone="error" title={tr('Action failed')}>
           {error}
         </Notice>
       ) : null}
@@ -223,31 +225,31 @@ export function PublicationJobsPage() {
       <div className="admin-filter-bar">
         <SelectField
           id="state-filter"
-          label="Filter by state"
+          label={tr('Filter by state')}
           value={stateFilter}
           onChange={(value) => {
             setStateFilter(value)
             setPage(1)
           }}
           options={[
-            { value: 'all', label: 'All states' },
-            { value: 'queued', label: 'Queued' },
-            { value: 'running', label: 'Running' },
+            { value: 'all', label: tr('All states') },
+            { value: 'queued', label: tr('Queued') },
+            { value: 'running', label: tr('Running') },
             { value: 'succeeded', label: 'Succeeded' },
-            { value: 'failed', label: 'Failed' },
+            { value: 'failed', label: tr('Failed') },
             { value: 'cancelled', label: 'Cancelled' },
           ]}
         />
         <SelectField
           id="locale-filter"
-          label="Filter by locale"
+          label={tr('Filter by locale')}
           value={localeFilter}
           onChange={(value) => {
             setLocaleFilter(value)
             setPage(1)
           }}
           options={[
-            { value: 'all', label: 'All locales' },
+            { value: 'all', label: tr('All locales') },
             { value: 'en', label: 'English (en)' },
             { value: 'fa', label: 'فارسی (fa)' },
           ]}
@@ -258,7 +260,7 @@ export function PublicationJobsPage() {
           onClick={() => void jobsQuery.refetch()}
           disabled={jobsQuery.isFetching}
         >
-          {jobsQuery.isFetching ? 'Refreshing…' : 'Refresh jobs'}
+          {jobsQuery.isFetching ? tr('Refreshing…') : tr('Refresh jobs')}
         </button>
         <button
           type="button"
@@ -282,14 +284,14 @@ export function PublicationJobsPage() {
         <LoadingState label="Loading publication jobs…" variant="table" />
       ) : null}
       {jobsQuery.error ? (
-        <Notice tone="error" title="Failed to load publication jobs">
+        <Notice tone="error" title={tr('Failed to load publication jobs')}>
           Unable to retrieve publication jobs from backend.{' '}
           <button
             type="button"
             className="admin-button admin-button--secondary"
             onClick={() => void jobsQuery.refetch()}
           >
-            Retry
+            {tr('Retry')}
           </button>
         </Notice>
       ) : null}
@@ -307,14 +309,14 @@ export function PublicationJobsPage() {
             </caption>
             <thead>
               <tr>
-                <th scope="col">Job ID</th>
-                <th scope="col">State</th>
-                <th scope="col">Locale</th>
-                <th scope="col">Revision</th>
-                <th scope="col">Affected / Revoked paths</th>
-                <th scope="col">Removal state</th>
-                <th scope="col">Timestamps</th>
-                <th scope="col">Actions</th>
+                <th scope="col">{tr('Job ID')}</th>
+                <th scope="col">{tr('State')}</th>
+                <th scope="col">{tr('Locale')}</th>
+                <th scope="col">{tr('Revision')}</th>
+                <th scope="col">{tr('Affected / Revoked paths')}</th>
+                <th scope="col">{tr('Removal state')}</th>
+                <th scope="col">{tr('Timestamps')}</th>
+                <th scope="col">{tr('Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -323,8 +325,10 @@ export function PublicationJobsPage() {
                   <td colSpan={8}>
                     <EmptyState
                       icon={SendIcon}
-                      title="No publication jobs found."
-                      description="Publishing or unpublishing content queues a job here."
+                      title={tr('No publication jobs found.')}
+                      description={tr(
+                        'Publishing or unpublishing content queues a job here.',
+                      )}
                       className="my-1 border-0 bg-transparent py-6"
                     />
                   </td>
@@ -396,7 +400,8 @@ export function PublicationJobsPage() {
                     <td>
                       <div className="text-xs">
                         <div>
-                          Created: <DateText value={job.createdAt} withTime />
+                          {tr('Created:')}{' '}
+                          <DateText value={job.createdAt} withTime />
                         </div>
                         {job.finishedAt ? (
                           <div>
@@ -425,7 +430,7 @@ export function PublicationJobsPage() {
                           disabled={cancelMutation.isPending}
                           onClick={() => cancelMutation.mutate(job)}
                         >
-                          Cancel
+                          {tr('Cancel')}
                         </button>
                       ) : (
                         <span className="muted">—</span>
@@ -446,7 +451,7 @@ export function PublicationJobsPage() {
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
-              Previous
+              {tr('Previous')}
             </button>
             <span>
               Page {page} of{' '}
@@ -458,7 +463,7 @@ export function PublicationJobsPage() {
               disabled={page * PAGE_SIZE >= jobsQuery.data.count}
               onClick={() => setPage((p) => p + 1)}
             >
-              Next
+              {tr('Next')}
             </button>
           </nav>
         </div>
