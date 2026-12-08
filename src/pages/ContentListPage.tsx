@@ -16,6 +16,7 @@ import { AdminApiError } from '@/lib/api/auth'
 import { bulkArchiveContent, bulkPublishContent } from '@/lib/api/content'
 import { CONTENT_STATUSES } from '@/lib/api/content'
 import { LoadingState } from '@/components/ui/states'
+import { useCopy } from '@/lib/i18n/copy'
 
 const ENTITY_LABELS: Record<string, string> = {
   article: 'Articles',
@@ -43,6 +44,7 @@ export function entityLabel(entity: string): string {
  * every backend content entity; every row links into the shared editor. */
 export function ContentListPage({ entity }: { entity: string }) {
   const { user } = useAuth()
+  const t = useCopy()
   // Filters live in the URL so "back" from a record keeps them.
   const [params, setParams] = useSearchParams()
   const locale = params.get('locale') ?? ''
@@ -199,55 +201,55 @@ export function ContentListPage({ entity }: { entity: string }) {
       <div className="admin-filter-bar">
         <TextField
           id="content-search"
-          label="Search"
+          label={t('search')}
           value={q}
           onChange={(value) => setParam('q', value)}
         />
         <SelectField
           id="content-locale"
-          label="Locale"
+          label={t('locale')}
           value={locale}
           onChange={(value) => setParam('locale', value)}
           options={[
-            { value: '', label: 'All locales' },
+            { value: '', label: t('allLocales') },
             { value: 'en', label: 'English' },
             { value: 'fa', label: 'فارسی' },
           ]}
         />
         <SelectField
           id="content-status"
-          label="Status"
+          label={t('status')}
           value={status}
           onChange={(value) => setParam('status', value)}
           options={[
-            { value: '', label: 'All statuses' },
+            { value: '', label: t('allStatuses') },
             ...CONTENT_STATUSES.map((value) => ({ value, label: value })),
           ]}
         />
         {isLesson ? (
           <SelectField
             id="content-course"
-            label="Course"
+            label={t('course')}
             value={course}
             onChange={(value) => setParam('course', value)}
-            options={[{ value: '', label: 'All courses' }, ...courseOptions]}
+            options={[{ value: '', label: t('allCourses') }, ...courseOptions]}
           />
         ) : null}
       </div>
 
       {list.isPending ? (
-        <LoadingState label="Loading rows…" variant="table" />
+        <LoadingState label={t('loading')} variant="table" />
       ) : null}
 
       {list.error ? (
-        <Notice tone="error" title="List unavailable">
-          The backend did not answer.{' '}
+        <Notice tone="error" title={t('listUnavailable')}>
+          {t('backendSilent')}{' '}
           <button
             type="button"
             className="admin-button admin-button--secondary"
             onClick={() => void list.refetch()}
           >
-            Retry
+            {t('retry')}
           </button>
         </Notice>
       ) : null}
@@ -278,7 +280,7 @@ export function ContentListPage({ entity }: { entity: string }) {
                   )
                 }}
               />
-              Select page
+              {t('selectPage')}
             </label>
           ) : null}
           <button
@@ -287,7 +289,7 @@ export function ContentListPage({ entity }: { entity: string }) {
             disabled={selected.length === 0 || bulkPending}
             onClick={() => setConfirmPublish('selected')}
           >
-            Publish selected ({selected.length})
+            {t('publishSelected')} ({selected.length})
           </button>
           <button
             type="button"
@@ -300,7 +302,7 @@ export function ContentListPage({ entity }: { entity: string }) {
             }
             onClick={() => setConfirmPublish('all')}
           >
-            Publish all drafts
+            {t('publishAllDrafts')}
           </button>
           {bulkEnabled ? (
             <button
@@ -309,7 +311,7 @@ export function ContentListPage({ entity }: { entity: string }) {
               disabled={selected.length === 0 || bulkPending}
               onClick={() => setConfirmBulk(true)}
             >
-              Archive selected ({selected.length})
+              {t('archiveSelected')} ({selected.length})
             </button>
           ) : null}
         </p>
@@ -342,7 +344,7 @@ export function ContentListPage({ entity }: { entity: string }) {
               },
               {
                 key: 'title',
-                header: 'Title',
+                header: t('title'),
                 render: (row) => (
                   <Link dir="auto" to={`/content/${entity}/${row.id}`}>
                     {row.title} ({row.locale})
@@ -351,14 +353,14 @@ export function ContentListPage({ entity }: { entity: string }) {
               },
               {
                 key: 'slug',
-                header: 'Slug',
+                header: t('slug'),
                 render: (row) => <span dir="ltr">{row.slug}</span>,
               },
               ...(isLesson
                 ? [
                     {
                       key: 'course',
-                      header: 'Course',
+                      header: t('course'),
                       render: (row: { courseTitle?: string | null }) => (
                         <span dir="auto">{row.courseTitle ?? '—'}</span>
                       ),
@@ -367,12 +369,12 @@ export function ContentListPage({ entity }: { entity: string }) {
                 : []),
               {
                 key: 'status',
-                header: 'Status',
+                header: t('status'),
                 render: (row) => <StatusBadge status={row.status} />,
               },
               {
                 key: 'updatedAt',
-                header: 'Updated',
+                header: t('updated'),
                 render: (row) => <DateText value={row.updatedAt} withTime />,
               },
             ]}
@@ -387,7 +389,7 @@ export function ContentListPage({ entity }: { entity: string }) {
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
-              Previous page
+              {t('previousPage')}
             </button>
             <span>
               Page {data.page} of {totalPages} ({data.total} rows)
@@ -398,7 +400,7 @@ export function ContentListPage({ entity }: { entity: string }) {
               disabled={page >= totalPages}
               onClick={() => setPage(page + 1)}
             >
-              Next page
+              {t('nextPage')}
             </button>
           </div>
         </>
