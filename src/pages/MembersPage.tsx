@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTr } from '@/lib/i18n/copy'
 import { DateText } from '@/components/ui/DateText'
 import { Link } from 'react-router-dom'
 
@@ -39,6 +40,7 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
  * front of the person doing it, rather than behind a row action in a list.
  */
 export function MembersPage() {
+  const tr = useTr()
   const [query, setQuery] = useState('')
   const [state, setState] = useState<MemberState | ''>('')
   const [role, setRole] = useState<MembershipRole | ''>('')
@@ -54,7 +56,7 @@ export function MembersPage() {
   const columns = [
     {
       key: 'email',
-      header: 'Member',
+      header: tr('Member'),
       render: (row: MemberRow) => (
         <Link to={`/members/${row.id}`} className="font-medium underline">
           {row.displayName || row.email}
@@ -63,7 +65,7 @@ export function MembersPage() {
     },
     {
       key: 'address',
-      header: 'Email',
+      header: tr('Email'),
       render: (row: MemberRow) => (
         <span dir="ltr" className="text-muted-foreground">
           {row.email}
@@ -72,25 +74,29 @@ export function MembersPage() {
     },
     {
       key: 'state',
-      header: 'State',
+      header: tr('State'),
       render: (row: MemberRow) => (
         <span>
-          {STATE_LABEL[row.state]}
+          {tr(STATE_LABEL[row.state])}
           {row.state === 'pending' && !row.emailVerified
             ? ' · unconfirmed'
             : ''}
         </span>
       ),
     },
-    { key: 'locale', header: 'Locale', render: (row: MemberRow) => row.locale },
+    {
+      key: 'locale',
+      header: tr('Locale'),
+      render: (row: MemberRow) => row.locale,
+    },
     {
       key: 'createdAt',
-      header: 'Joined',
+      header: tr('Joined'),
       render: (row: MemberRow) => <DateText value={row.createdAt} />,
     },
     {
       key: 'lastSeenAt',
-      header: 'Last seen',
+      header: tr('Last seen'),
       render: (row: MemberRow) => <DateText value={row.lastSeenAt} />,
     },
   ]
@@ -102,10 +108,11 @@ export function MembersPage() {
 
   return (
     <main className="page">
-      <h1>Members</h1>
+      <h1>{tr('Members')}</h1>
       <p className="text-muted-foreground max-w-3xl">
-        People with a learning account. Reading the lessons needs no account, so
-        this list is everyone who chose to keep their progress on the server.
+        {tr(
+          'People with a learning account. Reading the lessons needs no account, so this list is everyone who chose to keep their progress on the server.',
+        )}
       </p>
 
       {stats.data ? (
@@ -113,21 +120,30 @@ export function MembersPage() {
           className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3"
           aria-label="Member counts"
         >
-          <StatCard label="Members" value={stats.data.total} />
-          <StatCard label="Active" value={stats.data.byState.active ?? 0} />
+          <StatCard label={tr('Members')} value={stats.data.total} />
           <StatCard
-            label="Unconfirmed"
+            label={tr('Active')}
+            value={stats.data.byState.active ?? 0}
+          />
+          <StatCard
+            label={tr('Unconfirmed')}
             value={stats.data.byState.pending ?? 0}
           />
           <StatCard
-            label="Suspended"
+            label={tr('Suspended')}
             value={stats.data.byState.suspended ?? 0}
           />
-          <StatCard label="New this week" value={stats.data.newLast7Days} />
-          <StatCard label="Active learners" value={stats.data.activeLearners} />
-          <StatCard label="Enrollments" value={stats.data.enrollments} />
           <StatCard
-            label="Courses finished"
+            label={tr('New this week')}
+            value={stats.data.newLast7Days}
+          />
+          <StatCard
+            label={tr('Active learners')}
+            value={stats.data.activeLearners}
+          />
+          <StatCard label={tr('Enrollments')} value={stats.data.enrollments} />
+          <StatCard
+            label={tr('Courses finished')}
             value={stats.data.coursesCompleted}
           />
         </section>
@@ -136,20 +152,20 @@ export function MembersPage() {
       <section className="admin-panel flex flex-wrap items-end gap-4">
         <TextField
           id="member-search"
-          label="Search"
-          description="Email address, display name or handle."
+          label={tr('Search')}
+          description={tr('Email address, display name or handle.')}
           value={query}
           onChange={(value) => changeFilter(() => setQuery(value))}
         />
         <SelectField
           id="member-state"
-          label="State"
+          label={tr('State')}
           value={state}
           onChange={(value) =>
             changeFilter(() => setState(value as MemberState | ''))
           }
           options={[
-            { value: '', label: 'Any state' },
+            { value: '', label: tr('Any state') },
             { value: 'pending', label: STATE_LABEL.pending },
             { value: 'active', label: STATE_LABEL.active },
             { value: 'suspended', label: STATE_LABEL.suspended },
@@ -158,26 +174,26 @@ export function MembersPage() {
         />
         <SelectField
           id="member-role"
-          label="Learning role"
+          label={tr('Learning role')}
           value={role}
           onChange={(value) =>
             changeFilter(() => setRole(value as MembershipRole | ''))
           }
           options={[
-            { value: '', label: 'Any role' },
-            { value: 'learner', label: 'Learner' },
-            { value: 'mentor', label: 'Mentor' },
-            { value: 'instructor', label: 'Instructor' },
-            { value: 'moderator', label: 'Moderator' },
+            { value: '', label: tr('Any role') },
+            { value: 'learner', label: tr('Learner') },
+            { value: 'mentor', label: tr('Mentor') },
+            { value: 'instructor', label: tr('Instructor') },
+            { value: 'moderator', label: tr('Moderator') },
           ]}
         />
       </section>
 
       {members.isError ? (
-        <Notice tone="error" title="Members could not be loaded">
+        <Notice tone="error" title={tr('Members could not be loaded')}>
           {members.error instanceof AdminApiError
             ? members.error.message
-            : 'Try again in a moment.'}
+            : tr('Try again in a moment.')}
         </Notice>
       ) : null}
 
@@ -188,11 +204,13 @@ export function MembersPage() {
       {members.data ? (
         members.data.items.length === 0 ? (
           query || state || role ? (
-            <EmptyState title="No member matches these filters." />
+            <EmptyState title={tr('No member matches these filters.')} />
           ) : (
             <EmptyState
-              title="No one has created a learning account yet."
-              description="Accounts appear here once a reader chooses to keep their progress."
+              title={tr('No one has created a learning account yet.')}
+              description={tr(
+                'Accounts appear here once a reader chooses to keep their progress.',
+              )}
             />
           )
         ) : (
@@ -211,7 +229,7 @@ export function MembersPage() {
                   disabled={page <= 1}
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                 >
-                  Previous
+                  {tr('Previous')}
                 </button>
                 <span className="text-muted-foreground text-sm tabular-nums">
                   Page {page} of {lastPage}
@@ -224,7 +242,7 @@ export function MembersPage() {
                     setPage((current) => Math.min(lastPage, current + 1))
                   }
                 >
-                  Next
+                  {tr('Next')}
                 </button>
               </nav>
             ) : null}

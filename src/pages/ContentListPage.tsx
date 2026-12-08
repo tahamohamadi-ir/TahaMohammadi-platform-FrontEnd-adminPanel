@@ -16,7 +16,7 @@ import { AdminApiError } from '@/lib/api/auth'
 import { bulkArchiveContent, bulkPublishContent } from '@/lib/api/content'
 import { CONTENT_STATUSES } from '@/lib/api/content'
 import { LoadingState } from '@/components/ui/states'
-import { useCopy } from '@/lib/i18n/copy'
+import { useCopy, useTr } from '@/lib/i18n/copy'
 
 const ENTITY_LABELS: Record<string, string> = {
   article: 'Articles',
@@ -43,6 +43,7 @@ export function entityLabel(entity: string): string {
 /** Content list + filters + pagination (ADMIN-160/170). One generic page for
  * every backend content entity; every row links into the shared editor. */
 export function ContentListPage({ entity }: { entity: string }) {
+  const tr = useTr()
   const { user } = useAuth()
   const t = useCopy()
   // Filters live in the URL so "back" from a record keeps them.
@@ -256,7 +257,7 @@ export function ContentListPage({ entity }: { entity: string }) {
 
       {bulkMessage ? <p role="status">{bulkMessage}</p> : null}
       {bulkError ? (
-        <Notice tone="error" title="Bulk action failed">
+        <Notice tone="error" title={tr('Bulk action failed')}>
           {bulkError}
         </Notice>
       ) : null}
@@ -266,7 +267,7 @@ export function ContentListPage({ entity }: { entity: string }) {
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                aria-label="Select all rows on this page"
+                aria-label={tr('Select all rows on this page')}
                 checked={
                   data.items.length > 0 &&
                   data.items.every((row) => selected.includes(row.id))
@@ -297,7 +298,9 @@ export function ContentListPage({ entity }: { entity: string }) {
             disabled={bulkPending || course !== ''}
             title={
               course
-                ? 'Publishing all drafts ignores the course filter. Select rows instead.'
+                ? tr(
+                    'Publishing all drafts ignores the course filter. Select rows instead.',
+                  )
                 : undefined
             }
             onClick={() => setConfirmPublish('all')}
@@ -330,11 +333,11 @@ export function ContentListPage({ entity }: { entity: string }) {
             columns={[
               {
                 key: 'select',
-                header: 'Select',
+                header: tr('Select'),
                 render: (row: { id: number }) => (
                   <input
                     type="checkbox"
-                    aria-label={`Select row ${row.id}`}
+                    aria-label={tr('Select row {id}', { id: row.id })}
                     checked={selected.includes(row.id)}
                     onChange={(event) =>
                       toggleSelected(row.id, event.currentTarget.checked)
@@ -409,8 +412,8 @@ export function ContentListPage({ entity }: { entity: string }) {
       <Dialog
         title={
           confirmPublish === 'all'
-            ? 'Publish all drafts?'
-            : 'Publish selected rows?'
+            ? tr('Publish all drafts?')
+            : tr('Publish selected rows?')
         }
         open={confirmPublish !== null}
         onClose={() => setConfirmPublish(null)}
@@ -428,12 +431,12 @@ export function ContentListPage({ entity }: { entity: string }) {
           disabled={bulkPending}
           onClick={() => confirmPublish && void handlePublish(confirmPublish)}
         >
-          {bulkPending ? 'Publishing…' : 'Confirm publish'}
+          {bulkPending ? tr('Publishing…') : tr('Confirm publish')}
         </button>
       </Dialog>
 
       <Dialog
-        title="Archive selected rows?"
+        title={tr('Archive selected rows?')}
         open={confirmBulk}
         onClose={() => setConfirmBulk(false)}
       >
@@ -447,7 +450,7 @@ export function ContentListPage({ entity }: { entity: string }) {
           disabled={bulkPending}
           onClick={() => void handleBulkArchive()}
         >
-          Confirm archive
+          {tr('Confirm archive')}
         </button>
       </Dialog>
     </main>

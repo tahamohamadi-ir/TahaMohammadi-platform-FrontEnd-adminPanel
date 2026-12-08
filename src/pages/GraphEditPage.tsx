@@ -14,6 +14,7 @@ import {
   TextareaField,
   TextField,
 } from '@/components/ui/primitives'
+import { useTr } from '@/lib/i18n/copy'
 import { AdminApiError } from '@/lib/api/auth'
 import {
   GRAPH_COLOR_ROLES,
@@ -50,6 +51,7 @@ function optionsWith(values: readonly string[], current: string) {
  *    creates the child plus its `includes` edge (parent -> child). The public
  *    renderer derives rings by depth from the identity node. */
 export function GraphEditPage() {
+  const tr = useTr()
   const params = useParams()
   const versionId = Number(params.versionId)
   const detail = useGraphDetail(versionId)
@@ -155,7 +157,7 @@ export function GraphEditPage() {
     const summary = newNodeSummary.trim()
 
     if (!id) {
-      setError('Node ID is required.')
+      setError(tr('Node ID is required.'))
       return
     }
     if (current.nodes.some((n) => n.id === id)) {
@@ -206,7 +208,7 @@ export function GraphEditPage() {
     const id = childId.trim()
     const label = childLabel.trim()
     if (!id || !label) {
-      setChildError('Child ID and label are required.')
+      setChildError(tr('Child ID and label are required.'))
       return
     }
     if (current.nodes.some((node) => node.id === id)) {
@@ -279,11 +281,11 @@ export function GraphEditPage() {
     const source = newEdgeSource.trim()
     const target = newEdgeTarget.trim()
     if (!source || !target) {
-      setError('Source and target node IDs are required.')
+      setError(tr('Source and target node IDs are required.'))
       return
     }
     if (source === target) {
-      setError('Self-edges (source == target) are not allowed.')
+      setError(tr('Self-edges (source == target) are not allowed.'))
       return
     }
 
@@ -296,7 +298,7 @@ export function GraphEditPage() {
           e.relationType === newEdgeRelation,
       )
     ) {
-      setError('An identical edge already exists.')
+      setError(tr('An identical edge already exists.'))
       return
     }
 
@@ -322,7 +324,7 @@ export function GraphEditPage() {
 
   function addRelatedRecord(nodeId: string, family: string, recordId: string) {
     if (!family || !recordId.trim()) {
-      setError('Family and record ID are required.')
+      setError(tr('Family and record ID are required.'))
       return
     }
     const nodeIndex = current.nodes.findIndex((n) => n.id === nodeId)
@@ -335,7 +337,7 @@ export function GraphEditPage() {
         (r) => r.family === family && r.id === recordId.trim(),
       )
     ) {
-      setError('This record relation is already attached to this node.')
+      setError(tr('This record relation is already attached to this node.'))
       return
     }
 
@@ -374,16 +376,16 @@ export function GraphEditPage() {
         ifMatch: data.updatedAt,
       })
       setSavedDraft(draft)
-      setMessage('Payload saved.')
+      setMessage(tr('Payload saved.'))
     } catch (caught) {
       if (caught instanceof AdminApiError && caught.kind === 'conflict') {
-        setError('This version changed or is immutable. Reload latest.')
+        setError(tr('This version changed or is immutable. Reload latest.'))
         return
       }
       setError(
         caught instanceof AdminApiError
           ? caught.message
-          : 'Save failed. Try again.',
+          : tr('Save failed. Try again.'),
       )
     }
   }
@@ -392,12 +394,12 @@ export function GraphEditPage() {
     setError(null)
     try {
       await activate.mutateAsync(versionId)
-      setMessage('Version activated.')
+      setMessage(tr('Version activated.'))
     } catch (caught) {
       setError(
         caught instanceof AdminApiError
           ? caught.message
-          : 'Activate failed. Try again.',
+          : tr('Activate failed. Try again.'),
       )
     }
   }
@@ -416,7 +418,7 @@ export function GraphEditPage() {
 
       {message ? <p role="status">{message}</p> : null}
       {error ? (
-        <Notice tone="error" title="Action failed">
+        <Notice tone="error" title={tr('Action failed')}>
           {error}{' '}
           <button
             type="button"
@@ -427,7 +429,7 @@ export function GraphEditPage() {
               void detail.refetch()
             }}
           >
-            Reload latest
+            {tr('Reload latest')}
           </button>
         </Notice>
       ) : null}
@@ -435,14 +437,14 @@ export function GraphEditPage() {
         <LoadingState label="Loading version…" variant="cards" />
       ) : null}
       {detail.error ? (
-        <Notice tone="error" title="Version unavailable">
+        <Notice tone="error" title={tr('Version unavailable')}>
           The backend did not answer.{' '}
           <button
             type="button"
             className="admin-button admin-button--secondary"
             onClick={() => void detail.refetch()}
           >
-            Retry
+            {tr('Retry')}
           </button>
         </Notice>
       ) : null}
@@ -450,7 +452,7 @@ export function GraphEditPage() {
       {data ? (
         <>
           {data.status !== 'draft' ? (
-            <Notice tone="warning" title="Read-only version">
+            <Notice tone="warning" title={tr('Read-only version')}>
               Only draft versions are editable; the backend rejects payload
               changes to this version.
             </Notice>
@@ -463,11 +465,13 @@ export function GraphEditPage() {
           >
             {/* Accessible Node Table & Keyboard Positioning (Drag Alternative) */}
             <section aria-labelledby="nodes-table-title" className="mt-6">
-              <h2 id="nodes-table-title">Node table & keyboard positioning</h2>
+              <h2 id="nodes-table-title">
+                {tr('Node table & keyboard positioning')}
+              </h2>
               <p className="muted">
-                Fully accessible tabular editor for node attributes and 2D/3D
-                positioning. Adjust coordinates directly via number inputs or
-                keyboard nudge buttons without mouse dragging.
+                {tr(
+                  'Fully accessible tabular editor for node attributes and 2D/3D positioning. Adjust coordinates directly via number inputs or keyboard nudge buttons without mouse dragging.',
+                )}
               </p>
 
               <div
@@ -482,12 +486,12 @@ export function GraphEditPage() {
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">ID / Type</th>
-                      <th scope="col">Labels</th>
-                      <th scope="col">Coordinates (X, Y)</th>
-                      <th scope="col">Keyboard nudge</th>
-                      <th scope="col">Weight</th>
-                      <th scope="col">Actions</th>
+                      <th scope="col">{tr('ID / Type')}</th>
+                      <th scope="col">{tr('Labels')}</th>
+                      <th scope="col">{tr('Coordinates (X, Y)')}</th>
+                      <th scope="col">{tr('Keyboard nudge')}</th>
+                      <th scope="col">{tr('Weight')}</th>
+                      <th scope="col">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -576,7 +580,9 @@ export function GraphEditPage() {
                               <button
                                 type="button"
                                 className="admin-button admin-button--secondary"
-                                aria-label={`Nudge ${nodeId} left`}
+                                aria-label={tr('Nudge {id} left', {
+                                  id: nodeId,
+                                })}
                                 onClick={() => nudgeNode(index, -10, 0)}
                               >
                                 <ArrowLeftIcon
@@ -587,7 +593,9 @@ export function GraphEditPage() {
                               <button
                                 type="button"
                                 className="admin-button admin-button--secondary"
-                                aria-label={`Nudge ${nodeId} right`}
+                                aria-label={tr('Nudge {id} right', {
+                                  id: nodeId,
+                                })}
                                 onClick={() => nudgeNode(index, 10, 0)}
                               >
                                 <ArrowRightIcon
@@ -598,7 +606,7 @@ export function GraphEditPage() {
                               <button
                                 type="button"
                                 className="admin-button admin-button--secondary"
-                                aria-label={`Nudge ${nodeId} up`}
+                                aria-label={tr('Nudge {id} up', { id: nodeId })}
                                 onClick={() => nudgeNode(index, 0, -10)}
                               >
                                 <ArrowUpIcon
@@ -609,7 +617,9 @@ export function GraphEditPage() {
                               <button
                                 type="button"
                                 className="admin-button admin-button--secondary"
-                                aria-label={`Nudge ${nodeId} down`}
+                                aria-label={tr('Nudge {id} down', {
+                                  id: nodeId,
+                                })}
                                 onClick={() => nudgeNode(index, 0, 10)}
                               >
                                 <ArrowDownIcon
@@ -638,7 +648,7 @@ export function GraphEditPage() {
                                 aria-label={`Add child to ${nodeId}`}
                                 onClick={() => openAddChild(node)}
                               >
-                                Add child
+                                {tr('Add child')}
                               </button>
                               <button
                                 type="button"
@@ -646,7 +656,7 @@ export function GraphEditPage() {
                                 aria-label={`Remove node ${nodeId}`}
                                 onClick={() => removeNode(index)}
                               >
-                                Remove
+                                {tr('Remove')}
                               </button>
                             </div>
                           </td>
@@ -661,13 +671,13 @@ export function GraphEditPage() {
               <form onSubmit={handleAddNode} className="admin-filter-bar">
                 <TextField
                   id="new-node-id"
-                  label="New Node ID"
+                  label={tr('New Node ID')}
                   value={newNodeId}
                   onChange={setNewNodeId}
                 />
                 <TextField
                   id="new-node-label"
-                  label="Node Label"
+                  label={tr('Node Label')}
                   value={newNodeLabel}
                   onChange={setNewNodeLabel}
                 />
@@ -702,13 +712,13 @@ export function GraphEditPage() {
                   type="submit"
                   className="admin-button admin-button--secondary"
                 >
-                  Add node
+                  {tr('Add node')}
                 </button>
               </form>
             </section>
 
             <Dialog
-              title={`Add a child under ${childParent ?? ''}`}
+              title={tr('Add a child under {id}', { id: childParent ?? '' })}
               open={childParent !== null}
               onClose={() => setChildParent(null)}
             >
@@ -724,13 +734,13 @@ export function GraphEditPage() {
                 ) : null}
                 <TextField
                   id="child-node-id"
-                  label="Child ID"
+                  label={tr('Child ID')}
                   value={childId}
                   onChange={setChildId}
                 />
                 <TextField
                   id="child-node-label"
-                  label="Child label"
+                  label={tr('Child label')}
                   value={childLabel}
                   onChange={setChildLabel}
                 />
@@ -749,18 +759,18 @@ export function GraphEditPage() {
                   options={optionsWith(GRAPH_COLOR_ROLES, childColorRole)}
                 />
                 <button type="submit" className="admin-button">
-                  Create child
+                  {tr('Create child')}
                 </button>
               </form>
             </Dialog>
 
             {/* Record Relation Validation & Management */}
             <section aria-labelledby="related-title" className="admin-section">
-              <h2 id="related-title">Related records</h2>
+              <h2 id="related-title">{tr('Related records')}</h2>
               <p className="muted">
-                Map graph nodes to published domain records (projects,
-                publications, research topics, etc.). The validator ensures each
-                referenced record exists and is publicly accessible.
+                {tr(
+                  'Map graph nodes to published domain records (projects, publications, research topics, etc.). The validator ensures each referenced record exists and is publicly accessible.',
+                )}
               </p>
 
               <div
@@ -778,7 +788,7 @@ export function GraphEditPage() {
                       <th scope="col">Node</th>
                       <th scope="col">Target family</th>
                       <th scope="col">Record ID / slug</th>
-                      <th scope="col">Actions</th>
+                      <th scope="col">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -798,7 +808,7 @@ export function GraphEditPage() {
                               className="admin-button admin-button--secondary"
                               onClick={() => removeRelatedRecord(node.id, rIdx)}
                             >
-                              Remove
+                              {tr('Remove')}
                             </button>
                           </td>
                         </tr>
@@ -811,8 +821,10 @@ export function GraphEditPage() {
                         <td colSpan={4}>
                           <EmptyState
                             icon={LinkIcon}
-                            title="No related records configured."
-                            description="Attach a published record to a node with the form below."
+                            title={tr('No related records configured.')}
+                            description={tr(
+                              'Attach a published record to a node with the form below.',
+                            )}
                             className="my-1 border-0 bg-transparent py-6"
                           />
                         </td>
@@ -825,11 +837,11 @@ export function GraphEditPage() {
               {/* Add Related Record Form */}
               {current.nodes.length > 0 ? (
                 <div className="admin-panel">
-                  <h3>Add related record</h3>
+                  <h3>{tr('Add related record')}</h3>
                   <div className="admin-filter-bar">
                     <SelectField
                       id="related-node-select"
-                      label="Select node"
+                      label={tr('Select node')}
                       value={activeNodeForRelated}
                       onChange={setSelectedNodeForRecord}
                       options={current.nodes.map((n) => ({
@@ -839,7 +851,7 @@ export function GraphEditPage() {
                     />
                     <SelectField
                       id="related-family-select"
-                      label="Record family"
+                      label={tr('Record family')}
                       value={relatedFamily}
                       onChange={setRelatedFamily}
                       options={GRAPH_RELATED_FAMILIES.map((f) => ({
@@ -849,7 +861,7 @@ export function GraphEditPage() {
                     />
                     <TextField
                       id="related-record-id"
-                      label="Record ID or slug"
+                      label={tr('Record ID or slug')}
                       value={relatedRecordId}
                       onChange={setRelatedRecordId}
                     />
@@ -874,7 +886,7 @@ export function GraphEditPage() {
 
             {/* Edges & Relations */}
             <section aria-labelledby="edges-title" className="admin-section">
-              <h2 id="edges-title">Edges</h2>
+              <h2 id="edges-title">{tr('Edges')}</h2>
               <ul>
                 {current.edges.map((edge, index) => {
                   const edgeId = String(edge.id ?? index)
@@ -889,14 +901,14 @@ export function GraphEditPage() {
                         className="admin-button admin-button--secondary"
                         onClick={() => addReverseEdge(edge)}
                       >
-                        Add reverse direction
+                        {tr('Add reverse direction')}
                       </button>{' '}
                       <button
                         type="button"
                         className="admin-button admin-button--secondary"
                         onClick={() => removeEdge(index)}
                       >
-                        Remove
+                        {tr('Remove')}
                       </button>
                     </li>
                   )
@@ -906,19 +918,19 @@ export function GraphEditPage() {
               <form onSubmit={handleAddEdge} className="admin-filter-bar">
                 <TextField
                   id="new-edge-source"
-                  label="Source node ID"
+                  label={tr('Source node ID')}
                   value={newEdgeSource}
                   onChange={setNewEdgeSource}
                 />
                 <TextField
                   id="new-edge-target"
-                  label="Target node ID"
+                  label={tr('Target node ID')}
                   value={newEdgeTarget}
                   onChange={setNewEdgeTarget}
                 />
                 <SelectField
                   id="new-edge-relation"
-                  label="Relation type"
+                  label={tr('Relation type')}
                   value={newEdgeRelation}
                   onChange={setNewEdgeRelation}
                   options={GRAPH_RELATION_TYPES.map((r) => ({
@@ -930,14 +942,14 @@ export function GraphEditPage() {
                   type="submit"
                   className="admin-button admin-button--secondary"
                 >
-                  Add edge
+                  {tr('Add edge')}
                 </button>
               </form>
             </section>
 
             {/* Groups */}
             <section aria-labelledby="groups-title" className="admin-section">
-              <h2 id="groups-title">Groups</h2>
+              <h2 id="groups-title">{tr('Groups')}</h2>
               <ul>
                 {current.groups.map((group, index) => (
                   <li key={index}>
@@ -957,7 +969,7 @@ export function GraphEditPage() {
               disabled={save.isPending || data.status !== 'draft'}
               onClick={() => void handleSave()}
             >
-              {save.isPending ? 'Saving…' : 'Save payload'}
+              {save.isPending ? 'Saving…' : tr('Save payload')}
             </button>{' '}
             {data.status === 'draft' ? (
               <button
@@ -965,23 +977,23 @@ export function GraphEditPage() {
                 className="admin-button admin-button--secondary"
                 disabled={activate.isPending || dirty}
                 title={
-                  dirty ? 'Save the payload before activating.' : undefined
+                  dirty ? tr('Save the payload before activating.') : undefined
                 }
                 onClick={() => void handleActivate()}
               >
-                Activate
+                {tr('Activate')}
               </button>
             ) : null}
             {dirty ? (
               <span role="status" className="admin-meta self-center">
-                Unsaved changes
+                {tr('Unsaved changes')}
               </span>
             ) : null}
           </p>
 
           {/* Validation Report */}
           <section aria-labelledby="validation-title" className="admin-section">
-            <h2 id="validation-title">Validation</h2>
+            <h2 id="validation-title">{tr('Validation')}</h2>
             <button
               type="button"
               className="admin-button admin-button--secondary"
@@ -990,10 +1002,10 @@ export function GraphEditPage() {
                 void validation.refetch()
               }}
             >
-              Run validation
+              {tr('Run validation')}
             </button>
             {(validation.data?.issues ?? []).length > 0 ? (
-              <Notice tone="error" title="Validator found problems">
+              <Notice tone="error" title={tr('Validator found problems')}>
                 <ul>
                   {(validation.data?.issues ?? []).map((issue, index) => (
                     <li key={index}>
@@ -1005,7 +1017,7 @@ export function GraphEditPage() {
                 </ul>
               </Notice>
             ) : validationRun && validation.data ? (
-              <p role="status">Validator reports no issues.</p>
+              <p role="status">{tr('Validator reports no issues.')}</p>
             ) : null}
           </section>
         </>

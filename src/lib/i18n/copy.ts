@@ -1,3 +1,4 @@
+import { FA } from '@/lib/i18n/fa'
 import { usePreferences } from '@/lib/preferences/PreferencesProvider'
 
 /* Interface copy (ADMIN-UIR-05b). The Persian wording was approved by the
@@ -50,4 +51,21 @@ export type CopyKey = keyof typeof COPY
 export function useCopy() {
   const { locale } = usePreferences()
   return (key: CopyKey): string => COPY[key][locale]
+}
+
+export type Translate = (
+  source: string,
+  values?: Record<string, string | number>,
+) => string
+
+/** Translate a whole interface sentence; `{name}` marks a value. */
+export function useTr(): Translate {
+  const { locale } = usePreferences()
+  return (source, values) => {
+    const text = locale === 'fa' ? (FA[source] ?? source) : source
+    if (!values) return text
+    return text.replace(/\{(\w+)\}/g, (match, key: string) =>
+      key in values ? String(values[key]) : match,
+    )
+  }
 }

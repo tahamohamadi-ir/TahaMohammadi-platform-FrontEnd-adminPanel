@@ -26,7 +26,7 @@ import {
   useRestoreContentRevision,
 } from '@/lib/api/hooks/useContentRevisions'
 import { entitySupportsPreview } from '@/lib/api/preview'
-import { useCopy } from '@/lib/i18n/copy'
+import { useCopy, useTr } from '@/lib/i18n/copy'
 import { FamilyEditor } from '@/pages/content-edit/FamilyEditorSection'
 import { HistorySection } from '@/pages/content-edit/HistorySection'
 import { LifecycleSection } from '@/pages/content-edit/LifecycleSection'
@@ -46,6 +46,7 @@ import { familyEditorKeys } from '@/components/editor/family-keys'
  * remains the only authority on allowed transitions. Sections live in
  * `pages/content-edit/`. */
 export function ContentEditPage({ entity }: { entity: string }) {
+  const tr = useTr()
   const params = useParams()
   const t = useCopy()
   const navigate = useNavigate()
@@ -190,7 +191,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
           message:
             error instanceof AdminApiError
               ? error.message
-              : 'Saving failed. Try again.',
+              : tr('Saving failed. Try again.'),
           targetId: 'content-form-title',
         },
       ])
@@ -206,7 +207,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
       setActionError(
         error instanceof AdminApiError
           ? error.message
-          : 'Transition failed. Try again.',
+          : tr('Transition failed. Try again.'),
       )
     }
   }
@@ -226,7 +227,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
         <LoadingState label={t('loading')} variant="form" rows={5} />
       ) : null}
       {isEdit && detail.error ? (
-        <Notice tone="error" title="Content unavailable">
+        <Notice tone="error" title={tr('Content unavailable')}>
           {t('backendSilent')}{' '}
           <button
             type="button"
@@ -255,11 +256,11 @@ export function ContentEditPage({ entity }: { entity: string }) {
       ) : null}
       {saved ? <Notice tone="success" title={t('saved')} /> : null}
       {actionError ? (
-        <Notice tone="error" title="Action failed">
+        <Notice tone="error" title={tr('Action failed')}>
           {actionError}
         </Notice>
       ) : null}
-      <ValidationSummary title="There is a problem" errors={issues} />
+      <ValidationSummary title={tr('There is a problem')} errors={issues} />
 
       {data ? (
         <p className="admin-meta">
@@ -297,7 +298,8 @@ export function ContentEditPage({ entity }: { entity: string }) {
               />
               {isEdit ? (
                 <p className="muted">
-                  Locale: <strong>{data?.locale}</strong> (fixed after creation)
+                  Locale: <strong>{data?.locale}</strong>{' '}
+                  {tr('(fixed after creation)')}
                 </p>
               ) : (
                 <SelectField
@@ -385,7 +387,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
         </div>
 
         {isEdit && data ? (
-          <aside className="min-w-0" aria-label="Publishing and history">
+          <aside className="min-w-0" aria-label={tr('Publishing and history')}>
             <LifecycleSection
               currentStatus={data.status}
               busy={busy}

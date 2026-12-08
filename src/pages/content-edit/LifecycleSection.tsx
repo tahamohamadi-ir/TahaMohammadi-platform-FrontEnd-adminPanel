@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Dialog, Notice, TextField } from '@/components/ui/primitives'
-import { useCopy } from '@/lib/i18n/copy'
+import { useCopy, useTr } from '@/lib/i18n/copy'
 import { canTransition } from '@/pages/content-edit/lifecycle-transitions'
 
 /** Lifecycle transitions (review / publish / schedule / archive). Publish and
@@ -19,6 +19,7 @@ export function LifecycleSection({
   approvalBlocked: boolean
   onTransition: (to: string, scheduledFor?: string | null) => Promise<void>
 }) {
+  const tr = useTr()
   const [confirmPublish, setConfirmPublish] = useState(false)
   const [confirmSchedule, setConfirmSchedule] = useState(false)
   const [confirmArchive, setConfirmArchive] = useState(false)
@@ -36,12 +37,14 @@ export function LifecycleSection({
 
   return (
     <section aria-labelledby="lifecycle-title" className="admin-panel">
-      <h2 id="lifecycle-title">Lifecycle</h2>
+      <h2 id="lifecycle-title">{tr('Lifecycle')}</h2>
       <p>
-        Current status: <StatusBadge status={currentStatus} />
+        {tr('Current status:')} <StatusBadge status={currentStatus} />
       </p>
       <p className="muted">
-        Transitions are validated by the backend; failures are shown here.
+        {tr(
+          'Transitions are validated by the backend; failures are shown here.',
+        )}
       </p>
       <div className="admin-filter-bar">
         {can('draft') ? (
@@ -69,9 +72,10 @@ export function LifecycleSection({
           </button>
         ) : null}
         {can('published') && approvalBlocked ? (
-          <Notice tone="warning" title="Owner approval required">
-            The seed record for this content has not been approved by the owner
-            yet; publish is blocked until then (server-enforced).
+          <Notice tone="warning" title={tr('Owner approval required')}>
+            {tr(
+              'The seed record for this content has not been approved by the owner yet; publish is blocked until then (server-enforced).',
+            )}
           </Notice>
         ) : null}
         {can('published') ? (
@@ -111,13 +115,13 @@ export function LifecycleSection({
       </div>
 
       <Dialog
-        title="Schedule publication"
+        title={tr('Schedule publication')}
         open={confirmSchedule}
         onClose={() => setConfirmSchedule(false)}
       >
         <TextField
           id="schedule-at"
-          label="Publish at"
+          label={tr('Publish at')}
           type="datetime-local"
           value={scheduledFor}
           onChange={setScheduledFor}
@@ -133,17 +137,19 @@ export function LifecycleSection({
             )
           }
         >
-          Confirm schedule
+          {tr('Confirm schedule')}
         </button>
       </Dialog>
 
       <Dialog
-        title="Archive this content?"
+        title={tr('Archive this content?')}
         open={confirmArchive}
         onClose={() => setConfirmArchive(false)}
       >
         <p>
-          Archiving removes this record from the public site on the next build.
+          {tr(
+            'Archiving removes this record from the public site on the next build.',
+          )}
         </p>
         <button
           type="button"
@@ -151,23 +157,23 @@ export function LifecycleSection({
           disabled={busy}
           onClick={() => void runTransition('archived')}
         >
-          Confirm archive
+          {tr('Confirm archive')}
         </button>
       </Dialog>
 
       <Dialog
-        title="Publish this content?"
+        title={tr('Publish this content?')}
         open={confirmPublish}
         onClose={() => setConfirmPublish(false)}
       >
-        <p>Publishing makes this record visible on the public site.</p>
+        <p>{tr('Publishing makes this record visible on the public site.')}</p>
         <button
           type="button"
           className="admin-button"
           disabled={busy}
           onClick={() => void runTransition('published')}
         >
-          Confirm publish
+          {tr('Confirm publish')}
         </button>
       </Dialog>
     </section>
