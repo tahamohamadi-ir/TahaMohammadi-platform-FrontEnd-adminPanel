@@ -51,7 +51,7 @@ function renderDashboard() {
   )
 }
 
-const SUMMARY = { drafts: 3, published: 12, contentCounts: { articles: 10 } }
+const SUMMARY = { drafts: 3, published: 12, contentCounts: { article: 10 } }
 const HEALTHY = {
   drafts: 7,
   published: 9,
@@ -68,13 +68,14 @@ describe('DashboardPage health (ADMIN-140)', () => {
     vi.unstubAllGlobals()
   })
 
-  it('shows action-oriented counts from the dashboard summary', async () => {
+  it('shows each count once, with readable type links', async () => {
     stubDashboard(SUMMARY, HEALTHY)
     renderDashboard()
-    await waitFor(() => {
-      expect(screen.getByText('3')).toBeInTheDocument()
-    })
-    expect(screen.getByText('12')).toBeInTheDocument()
+    const articles = await screen.findByRole('link', { name: /10\s*Articles/ })
+    expect(articles).toHaveAttribute('href', '/content/article')
+    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(screen.getByText('9')).toBeInTheDocument()
+    expect(screen.getAllByText('Published')).toHaveLength(1)
   })
 
   it('warns when media health indicators are degraded', async () => {

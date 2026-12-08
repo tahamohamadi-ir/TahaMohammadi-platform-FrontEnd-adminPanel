@@ -296,6 +296,9 @@ export function AppShell() {
           <div className="flex-1 overflow-y-auto px-2 py-4">
             <AdminNav items={items} onNavigate={() => setMobileOpen(false)} />
           </div>
+          <div className="border-t border-sidebar-border p-3 sm:hidden">
+            <ThemeSwitch t={t} />
+          </div>
         </SheetContent>
       </DialogRoot>
 
@@ -338,7 +341,10 @@ export function AppShell() {
           />
           <div className="flex shrink-0 items-center gap-2">
             <LocaleSwitch t={t} />
-            <ThemeSwitch t={t} />
+            {/* No room on a phone: the menu sheet carries it there. */}
+            <div className="hidden sm:block">
+              <ThemeSwitch t={t} />
+            </div>
             {user ? (
               <Button
                 type="button"
