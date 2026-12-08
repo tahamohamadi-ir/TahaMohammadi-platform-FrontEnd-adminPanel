@@ -11,6 +11,12 @@
     border-color: var(--border);
   }
 
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent)
+      transparent;
+  }
+
   html {
     font-family: var(--font-latin);
     line-height: 1.6;

@@ -1,19 +1,63 @@
+import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { ADMIN_NAV_ITEMS, navLabel } from '@/components/Nav'
 import { Notice } from '@/components/ui/primitives'
-import { Table } from '@/components/ui/primitives'
+import { LoadingState } from '@/components/ui/states'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import {
   useContentHealth,
   useDashboardSummary,
 } from '@/lib/api/hooks/useDashboard'
-import { LoadingState } from '@/components/ui/states'
+import { useTr } from '@/lib/i18n/copy'
+import { usePreferences } from '@/lib/preferences/PreferencesProvider'
+
+interface Stat {
+  key: string
+  label: string
+  value: number
+  to?: string
+}
+
+function StatGrid({
+  labelledBy,
+  stats,
+}: {
+  labelledBy: string
+  stats: Stat[]
+}) {
+  return (
+    <ul className="admin-stats" aria-labelledby={labelledBy}>
+      {stats.map((stat) => {
+        const body = (
+          <>
+            <span className="admin-stat__value">{stat.value}</span>
+            <span className="admin-stat__label">{stat.label}</span>
+          </>
+        )
+        return (
+          <li key={stat.key}>
+            {stat.to ? (
+              <Link className="admin-stat" to={stat.to}>
+                {body}
+              </Link>
+            ) : (
+              <div className="admin-stat">{body}</div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 /** Dashboard + backend health/degraded status (ADMIN-140). Reads the real
  * dashboard-summary and content-health operations; every number shown comes
  * from the server, degraded media health is an explicit warning. */
 export function DashboardPage() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
+  const { locale } = usePreferences()
+  const tr = useTr()
   const summary = useDashboardSummary()
   const health = useContentHealth()
 
@@ -23,29 +67,47 @@ export function DashboardPage() {
     void summary.refetch()
     void health.refetch()
   }
-
+  const ready = !isPending && !failure
   const healthData = health.data
-  const degradedCount =
-    (healthData?.missingAltMedia ?? 0) +
-    (healthData?.orphanMedia ?? 0) +
-    (healthData?.incompleteTranslations ?? 0)
 
-  const countRows = summary.data
-    ? [
-        { metric: 'Drafts', value: summary.data.drafts },
-        { metric: 'Published', value: summary.data.published },
-        ...Object.entries(summary.data.contentCounts).map(
-          ([metric, value]) => ({ metric, value }),
-        ),
-      ]
-    : []
+  const missingAlt = healthData?.missingAltMedia ?? 0
+  const orphans = healthData?.orphanMedia ?? 0
+  const incomplete = healthData?.incompleteTranslations ?? 0
+  const warnings = [
+    missingAlt > 0 &&
+      (missingAlt === 1
+        ? tr('1 media item is missing alt text')
+        : tr('{count} media items are missing alt text', {
+            count: missingAlt,
+          })),
+    orphans > 0 &&
+      (orphans === 1
+        ? tr('1 media item is not used anywhere')
+        : tr('{count} media items are not used anywhere', { count: orphans })),
+    incomplete > 0 &&
+      (incomplete === 1
+        ? tr('1 translation is incomplete')
+        : tr('{count} translations are incomplete', { count: incomplete })),
+  ].filter((line): line is string => Boolean(line))
+
+  const typeStats: Stat[] = Object.entries(
+    summary.data?.contentCounts ?? {},
+  ).map(([key, value]) => {
+    const item = ADMIN_NAV_ITEMS.find((nav) => nav.to === `/content/${key}`)
+    return {
+      key,
+      value,
+      label: item ? navLabel(item, locale) : key,
+      to: item?.to,
+    }
+  })
 
   return (
     <main className="page">
-      <h1>Dashboard</h1>
+      <h1>{tr('Dashboard')}</h1>
       <p className="muted">
-        Signed in as <strong>{user?.displayName ?? user?.email}</strong>
-        {user?.mfaEnrolled ? ' · MFA enrolled' : ''}
+        {tr('Signed in as')} <strong>{user?.displayName ?? user?.email}</strong>
+        {user?.mfaEnrolled ? ` · ${tr('MFA enrolled')}` : ''}
       </p>
 
       {isPending ? (
@@ -54,96 +116,99 @@ export function DashboardPage() {
 
       {failure && !(user?.mfaEnrolled && !user.otpVerified) ? (
         <>
-          <Notice tone="error" title="Dashboard unavailable">
-            The backend did not answer. Check the API origin and try again.
+          <Notice tone="error" title={tr('Dashboard unavailable')}>
+            {tr(
+              'The backend did not answer. Check the API origin and try again.',
+            )}
           </Notice>
           <p>
             <button type="button" className="admin-button" onClick={retry}>
-              Retry
+              {tr('Retry')}
             </button>
           </p>
         </>
       ) : null}
 
-      {!isPending && !failure && summary.data ? (
-        <section aria-labelledby="dashboard-counts">
-          <h2 id="dashboard-counts">Content overview</h2>
-          <Table
-            caption="Action-oriented content counts"
-            columns={[
-              { key: 'metric', header: 'Metric' },
-              { key: 'value', header: 'Count' },
-            ]}
-            rows={countRows}
-            rowKey={(row) => row.metric}
-          />
-        </section>
-      ) : null}
-
-      {!isPending && !failure && healthData ? (
-        <section aria-labelledby="dashboard-health">
-          <h2 id="dashboard-health">Backend health</h2>
-          {degradedCount > 0 ? (
-            <Notice tone="warning" title="Media health needs attention">
-              {[
-                healthData.missingAltMedia > 0 &&
-                  `${healthData.missingAltMedia} media items missing alt text`,
-                healthData.orphanMedia > 0 &&
-                  `${healthData.orphanMedia} orphan media items`,
-                healthData.incompleteTranslations > 0 &&
-                  `${healthData.incompleteTranslations} incomplete translations`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-              .
+      {ready && healthData ? (
+        <>
+          {warnings.length > 0 ? (
+            <Notice tone="warning" title={tr('Needs attention')}>
+              <ul className="m-0 list-disc ps-4">
+                {warnings.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              {missingAlt + orphans > 0 ? (
+                <Link to="/media">{tr('Open the media library')}</Link>
+              ) : null}
             </Notice>
           ) : (
-            <p role="status">All health indicators are clear.</p>
+            <p role="status">{tr('All health indicators are clear.')}</p>
           )}
-          <Table
-            caption="Lifecycle and media health counts"
-            columns={[
-              { key: 'metric', header: 'Metric' },
-              { key: 'value', header: 'Count' },
-            ]}
-            rows={[
-              { metric: 'Drafts', value: healthData.drafts },
-              { metric: 'In review', value: healthData.review },
-              { metric: 'Scheduled', value: healthData.scheduled },
-              { metric: 'Published', value: healthData.published },
-              { metric: 'Archived', value: healthData.archived },
-            ]}
-            rowKey={(row) => row.metric}
-          />
+
+          <section aria-labelledby="dashboard-status">
+            <h2 id="dashboard-status">{tr('Content by status')}</h2>
+            <StatGrid
+              labelledBy="dashboard-status"
+              stats={[
+                { key: 'draft', label: tr('Drafts'), value: healthData.drafts },
+                {
+                  key: 'review',
+                  label: tr('In review'),
+                  value: healthData.review,
+                  to: '/approvals',
+                },
+                {
+                  key: 'scheduled',
+                  label: tr('Scheduled'),
+                  value: healthData.scheduled,
+                },
+                {
+                  key: 'published',
+                  label: tr('Published'),
+                  value: healthData.published,
+                },
+                {
+                  key: 'archived',
+                  label: tr('Archived'),
+                  value: healthData.archived,
+                },
+              ]}
+            />
+          </section>
+        </>
+      ) : null}
+
+      {ready && typeStats.length > 0 ? (
+        <section aria-labelledby="dashboard-types">
+          <h2 id="dashboard-types">{tr('Content by type')}</h2>
+          <p className="muted">
+            {tr('All records, in both languages and every status.')}
+          </p>
+          <StatGrid labelledBy="dashboard-types" stats={typeStats} />
         </section>
       ) : null}
 
-      <section aria-labelledby="dashboard-deployment" className="admin-section">
-        <h2 id="dashboard-deployment">Deployment & publication</h2>
+      <section aria-labelledby="dashboard-publishing" className="admin-section">
+        <h2 id="dashboard-publishing">{tr('Publishing')}</h2>
         <p className="muted">
-          Content saves in the CMS update records directly. Public site
-          deployment runs asynchronously via background publication jobs.
+          {tr(
+            'Saving updates the record here right away. The public site is rebuilt afterwards, in the background.',
+          )}
         </p>
         <p>
           <Link
             className="admin-button admin-button--secondary"
             to="/publication-jobs"
           >
-            View publication jobs →
+            {tr('View publication jobs')}
+            <ArrowRightIcon
+              className="size-4 rtl:rotate-180"
+              aria-hidden="true"
+            />
           </Link>
         </p>
       </section>
-
-      <p>
-        <button
-          type="button"
-          className="admin-button admin-button--secondary"
-          onClick={() => void logout()}
-        >
-          Sign out
-        </button>{' '}
-        · <Link to="/sign-in">Switch account</Link>
-      </p>
     </main>
   )
 }
