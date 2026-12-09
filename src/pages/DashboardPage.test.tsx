@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createTestQueryClient } from '@/lib/query/client'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
+import { PreferencesProvider } from '@/lib/preferences/PreferencesProvider'
 import { DashboardPage } from '@/pages/DashboardPage'
 
 const ME = {
@@ -76,6 +77,35 @@ describe('DashboardPage health (ADMIN-140)', () => {
     expect(screen.getByText('7')).toBeInTheDocument()
     expect(screen.getByText('9')).toBeInTheDocument()
     expect(screen.getAllByText('Published')).toHaveLength(1)
+  })
+
+  it('uses the approved Persian wording when the interface is Persian', async () => {
+    localStorage.setItem('admin-locale', 'fa')
+    stubDashboard(SUMMARY, { ...HEALTHY, missingAltMedia: 2, orphanMedia: 1 })
+    render(
+      <PreferencesProvider>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <MemoryRouter>
+            <AuthProvider>
+              <DashboardPage />
+            </AuthProvider>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </PreferencesProvider>,
+    )
+    expect(await screen.findByText('نیازمند توجه')).toBeInTheDocument()
+    expect(
+      screen.getByText('2 فایل رسانه متن جایگزین ندارند'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('یک فایل رسانه در هیچ‌جا استفاده نشده است'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'پیشخوان' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /مقاله‌ها/ })).toHaveAttribute(
+      'href',
+      '/content/article',
+    )
+    localStorage.clear()
   })
 
   it('warns when media health indicators are degraded', async () => {
