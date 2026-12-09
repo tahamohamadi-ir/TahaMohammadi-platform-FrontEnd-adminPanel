@@ -111,7 +111,7 @@ export function DashboardPage() {
       </p>
 
       {isPending ? (
-        <LoadingState label="Loading dashboard…" variant="cards" />
+        <LoadingState label={tr('Loading dashboard…')} variant="cards" />
       ) : null}
 
       {failure && !(user?.mfaEnrolled && !user.otpVerified) ? (
