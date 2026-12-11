@@ -1,6 +1,7 @@
 import {
   BarChart3Icon,
   ChevronDownIcon,
+  CoinsIcon,
   FileTextIcon,
   ImageIcon,
   LayoutDashboardIcon,
@@ -25,6 +26,7 @@ export type NavGroupId =
   | 'atlas'
   | 'media'
   | 'people'
+  | 'monetization'
   | 'publishing'
   | 'insights'
   | 'settings'
@@ -60,6 +62,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
   { id: 'media', label: 'Media', labelFa: 'رسانه', icon: ImageIcon },
   { id: 'people', label: 'People', labelFa: 'کاربران', icon: UsersIcon },
+  {
+    id: 'monetization',
+    label: 'Access & Growth',
+    labelFa: 'دسترسی و درآمد',
+    icon: CoinsIcon,
+  },
   {
     id: 'publishing',
     label: 'Publishing',
@@ -243,6 +251,41 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Members',
     labelFa: 'کاربران',
     group: 'people',
+    requiresStaff: true,
+  },
+  {
+    to: '/access',
+    label: 'Access & Groups',
+    labelFa: 'دسترسی‌ها و گروه‌ها',
+    group: 'people',
+    requiresStaff: true,
+  },
+  {
+    to: '/plans',
+    label: 'Plans',
+    labelFa: 'پلن‌ها و بسته‌ها',
+    group: 'monetization',
+    requiresStaff: true,
+  },
+  {
+    to: '/promotions',
+    label: 'Promos & Referrals',
+    labelFa: 'کدهای تخفیف و معرف',
+    group: 'monetization',
+    requiresStaff: true,
+  },
+  {
+    to: '/credits',
+    label: 'Credits & Pricing',
+    labelFa: 'کردیت و تعرفه سرویس‌ها',
+    group: 'monetization',
+    requiresStaff: true,
+  },
+  {
+    to: '/rewards',
+    label: 'Points & Rewards',
+    labelFa: 'امتیاز و جوایز',
+    group: 'monetization',
     requiresStaff: true,
   },
   {

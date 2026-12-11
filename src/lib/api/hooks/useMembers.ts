@@ -2,16 +2,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  addMemberGroup,
   anonymizeMember,
   enrollMember,
   fetchCourseEnrollments,
   fetchMember,
+  fetchMemberLearningDetail,
   fetchMemberStats,
   fetchMembers,
   grantMembership,
+  removeMemberGroup,
   resendVerification,
   revokeMembership,
   updateMember,
+  verifyMemberManually,
   type MemberFilters,
   type MemberState,
   type MembershipArea,
@@ -104,6 +108,39 @@ export function useEnrollMember(id: number) {
   const invalidate = useInvalidateMembers()
   return useMutation({
     mutationFn: (courseId: number) => enrollMember(id, courseId),
+    onSuccess: invalidate,
+  })
+}
+
+export function useVerifyMemberManually(id: number) {
+  const invalidate = useInvalidateMembers()
+  return useMutation({
+    mutationFn: () => verifyMemberManually(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useMemberLearningDetail(id: number | null) {
+  return useQuery({
+    queryKey: ['members', 'learning-detail', id] as const,
+    queryFn: () => fetchMemberLearningDetail(id as number),
+    enabled: id !== null,
+  })
+}
+
+export function useAddMemberGroup(id: number) {
+  const invalidate = useInvalidateMembers()
+  return useMutation({
+    mutationFn: (payload: { groupId?: number; groupSlug?: string; role?: string }) =>
+      addMemberGroup(id, payload),
+    onSuccess: invalidate,
+  })
+}
+
+export function useRemoveMemberGroup(id: number) {
+  const invalidate = useInvalidateMembers()
+  return useMutation({
+    mutationFn: (groupId: number) => removeMemberGroup(id, groupId),
     onSuccess: invalidate,
   })
 }
