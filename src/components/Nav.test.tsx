@@ -122,12 +122,13 @@ describe('grouped sidebar (Phase 6 AppShell)', () => {
     window.localStorage.clear()
   })
 
-  it('files every section except the dashboard under one of seven groups', () => {
+  it('files every section except the dashboard under one of eight groups', () => {
     expect(ADMIN_NAV_GROUPS.map((group) => group.label)).toEqual([
       'Content',
       'Atlas & graph',
       'Media',
       'People',
+      'Access & Growth',
       'Publishing',
       'Insights',
       'Settings',

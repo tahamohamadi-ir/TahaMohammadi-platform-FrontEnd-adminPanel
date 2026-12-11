@@ -182,3 +182,51 @@ export async function fetchCourseEnrollments(
 ): Promise<CourseEnrollmentsOut> {
   return adminJson<CourseEnrollmentsOut>(`/courses/${courseId}/enrollments`)
 }
+
+export interface MemberLearningDetailOut {
+  courses: (MemberEnrollmentOut & {
+    completedLessons: {
+      lessonId: number
+      lessonSlug: string
+      lessonTitle: string
+      doneAt: string | null
+      quizCorrect: number
+      quizTotal: number
+    }[]
+  })[]
+  continueLesson: {
+    courseSlug: string
+    courseTitle: string
+    lessonSlug: string
+    lessonTitle: string
+    locale: string
+    href: string
+  } | null
+}
+
+export async function verifyMemberManually(id: number): Promise<MemberDetailOut> {
+  return adminJson<MemberDetailOut>(`/members/${id}/verify`, {
+    method: 'POST',
+    ...jsonBody({}),
+  })
+}
+
+export async function fetchMemberLearningDetail(
+  id: number,
+): Promise<MemberLearningDetailOut> {
+  return adminJson<MemberLearningDetailOut>(`/members/${id}/learning-detail`)
+}
+
+export async function addMemberGroup(
+  id: number,
+  payload: { groupId?: number; groupSlug?: string; role?: string },
+): Promise<{ group: { id: number; slug: string; nameFa: string; nameEn: string; role: string } }> {
+  return adminJson(`/members/${id}/groups`, {
+    method: 'POST',
+    ...jsonBody(payload),
+  })
+}
+
+export async function removeMemberGroup(id: number, groupId: number): Promise<void> {
+  return adminJson<void>(`/members/${id}/groups/${groupId}`, { method: 'DELETE' })
+}

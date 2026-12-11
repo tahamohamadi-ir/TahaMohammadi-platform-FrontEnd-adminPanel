@@ -144,6 +144,7 @@ interface TextFieldProps {
   onChange?: (value: string) => void
   type?: string
   name?: string
+  placeholder?: string
   disabled?: boolean
   dir?: FieldDir
 }
@@ -158,6 +159,7 @@ export function TextField({ onChange, ...props }: TextFieldProps) {
           name={props.name ?? id}
           type={props.type ?? 'text'}
           dir={inferFieldDir(props.type, props.name ?? id, props.dir)}
+          placeholder={props.placeholder}
           defaultValue={props.defaultValue}
           value={props.value}
           disabled={props.disabled}

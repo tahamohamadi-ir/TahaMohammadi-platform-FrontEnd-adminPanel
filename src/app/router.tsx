@@ -17,6 +17,11 @@ import { HomePage } from '@/pages/HomePage'
 import { MediaPage } from '@/pages/MediaPage'
 import { MemberDetailPage } from '@/pages/MemberDetailPage'
 import { MembersPage } from '@/pages/MembersPage'
+import { AccessControlPage } from '@/pages/AccessControlPage'
+import { PlansPage } from '@/pages/PlansPage'
+import { PromotionsPage } from '@/pages/PromotionsPage'
+import { CreditsPage } from '@/pages/CreditsPage'
+import { RewardsPage } from '@/pages/RewardsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PageBuilderPage } from '@/pages/PageBuilderPage'
 import { PagesListPage } from '@/pages/PagesListPage'
@@ -63,6 +68,11 @@ export function AppRouter() {
         <Route path="media" element={<MediaPage />} />
         <Route path="members" element={<MembersPage />} />
         <Route path="members/:id" element={<MemberDetailPage />} />
+        <Route path="access" element={<AccessControlPage />} />
+        <Route path="plans" element={<PlansPage />} />
+        <Route path="promotions" element={<PromotionsPage />} />
+        <Route path="credits" element={<CreditsPage />} />
+        <Route path="rewards" element={<RewardsPage />} />
         <Route path="content/:entity" element={<ContentListPageRoute />} />
         <Route path="content/:entity/new" element={<ContentEditPageRoute />} />
         <Route path="content/:entity/:id" element={<ContentEditPageRoute />} />
