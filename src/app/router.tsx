@@ -11,6 +11,7 @@ import { ApprovalQueuePage } from '@/pages/ApprovalQueuePage'
 import { ContentEditPage } from '@/pages/ContentEditPage'
 import { ContentListPage } from '@/pages/ContentListPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { RoadmapsPage } from '@/pages/RoadmapsPage'
 import { GraphEditPage } from '@/pages/GraphEditPage'
 import { GraphPage } from '@/pages/GraphPage'
 import { HomePage } from '@/pages/HomePage'
@@ -60,6 +61,7 @@ export function AppRouter() {
         <Route path="pages/:id" element={<PageBuilderPage />} />
         <Route path="timeline" element={<TimelinePage />} />
         <Route path="learning-game" element={<LearningGamePage />} />
+        <Route path="roadmaps" element={<RoadmapsPage />} />
         <Route path="approvals" element={<ApprovalQueuePage />} />
         <Route path="publication-jobs" element={<PublicationJobsPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />

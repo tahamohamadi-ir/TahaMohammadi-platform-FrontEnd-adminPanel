@@ -402,3 +402,75 @@ export function checkParity(fa: string, en: string): Promise<ParityResult> {
     body: JSON.stringify({ fa, en }),
   })
 }
+
+/** Roadmaps (ROADMAP-V1, Back-End apps/api/admin_roadmaps.py). Text is written in
+ * the courses repo; the admin only previews and publishes. */
+export interface RoadmapAdmin {
+  slug: string
+  kind: 'subject' | 'role'
+  domain: string
+  status: string
+  version: number
+  locales: string[]
+  titleFa: string
+  titleEn: string
+  nodeCount: number
+  warningCount: number
+  source: string
+  syncedAt: string | null
+  publishedAt: string | null
+}
+
+export interface RoadmapIssue {
+  code: string
+  path: string
+  message: string
+}
+
+export interface RoadmapPreviewLink {
+  kind: string
+  ref: string
+  title: string
+  href: string | null
+  published: boolean
+}
+
+export interface RoadmapPreviewNode {
+  id: string
+  importance: string
+  label: string
+  contentState: string
+  links: RoadmapPreviewLink[]
+}
+
+export interface RoadmapPreview {
+  title: string
+  nodeCount: number
+  onSiteCount: number
+  stages: { id: string; title: string; nodes: RoadmapPreviewNode[] }[]
+}
+
+export interface RoadmapAdminDetail extends RoadmapAdmin {
+  linkReport: RoadmapIssue[]
+  preview: Record<string, RoadmapPreview>
+}
+
+export function listRoadmaps(): Promise<RoadmapAdmin[]> {
+  return adminJson<RoadmapAdmin[]>('/learning/roadmaps')
+}
+
+export function getRoadmap(slug: string): Promise<RoadmapAdminDetail> {
+  return adminJson<RoadmapAdminDetail>(
+    `/learning/roadmaps/${encodeURIComponent(slug)}`,
+  )
+}
+
+export function setRoadmapPublished(
+  slug: string,
+  published: boolean,
+): Promise<RoadmapAdmin> {
+  return adminJson<RoadmapAdmin>(
+    `/learning/roadmaps/${encodeURIComponent(slug)}/${published ? 'publish' : 'unpublish'}`,
+    { method: 'POST' },
+  )
+}

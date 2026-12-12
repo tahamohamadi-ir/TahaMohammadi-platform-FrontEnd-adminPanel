@@ -170,6 +170,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     requiresStaff: true,
   },
   {
+    to: '/roadmaps',
+    label: 'Roadmaps',
+    labelFa: 'نقشه‌های راه',
+    group: 'content',
+    requiresStaff: true,
+  },
+  {
     to: '/learning-game',
     label: 'Learning game',
     labelFa: 'بازی آموزش',
