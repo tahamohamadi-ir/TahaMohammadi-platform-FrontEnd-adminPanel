@@ -284,7 +284,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   {
     to: '/credits',
     label: 'Credits & Pricing',
-    labelFa: 'کردیت و تعرفه سرویس‌ها',
+    labelFa: 'اعتبار و تعرفه سرویس‌ها',
     group: 'monetization',
     requiresStaff: true,
   },
