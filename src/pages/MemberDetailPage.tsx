@@ -77,8 +77,12 @@ export function MemberDetailPage() {
   const enroll = useEnrollMember(memberId)
 
   // Extended tabs (loaded lazily when their tab is active or invalidated)
-  const learningDetail = useMemberLearningDetail(tab === 'progress' ? validId : null)
-  const entitlements = useMemberEntitlements(tab === 'entitlements' ? validId : null)
+  const learningDetail = useMemberLearningDetail(
+    tab === 'progress' ? validId : null,
+  )
+  const entitlements = useMemberEntitlements(
+    tab === 'entitlements' ? validId : null,
+  )
   const groups = useGroups()
   const plans = usePlans()
   const grantEnt = useGrantMemberEntitlement(memberId)
@@ -251,7 +255,11 @@ export function MemberDetailPage() {
       </div>
 
       {/* 5-Tab Bar */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Member sections">
+      <div
+        className="flex flex-wrap gap-2"
+        role="tablist"
+        aria-label="Member sections"
+      >
         {(
           [
             ['overview', tr('Overview')],
@@ -301,7 +309,9 @@ export function MemberDetailPage() {
                 <dd>{account.state}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-sm">Email confirmed</dt>
+                <dt className="text-muted-foreground text-sm">
+                  Email confirmed
+                </dt>
                 <dd>{account.emailVerified ? 'Yes' : 'No'}</dd>
               </div>
               <div>
@@ -332,7 +342,9 @@ export function MemberDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-sm">Public profile</dt>
+                <dt className="text-muted-foreground text-sm">
+                  Public profile
+                </dt>
                 <dd>{account.publicProfile ? 'Yes' : 'No'}</dd>
               </div>
             </dl>
@@ -429,7 +441,9 @@ export function MemberDetailPage() {
                 <DateText value={member.data.progress.updatedAt} withTime />
               </p>
             ) : (
-              <p className="text-muted-foreground text-sm">No progress document.</p>
+              <p className="text-muted-foreground text-sm">
+                No progress document.
+              </p>
             )}
             {member.data.enrollments.length === 0 ? (
               <EmptyState title="No course enrollment yet." />
@@ -536,21 +550,31 @@ export function MemberDetailPage() {
               Enroll
             </button>
           </div>
-          {learningDetail.isLoading ? <LoadingState label="Loading progress…" /> : null}
+          {learningDetail.isLoading ? (
+            <LoadingState label="Loading progress…" />
+          ) : null}
           {learningDetail.data?.courses.map((course) => (
             <details key={course.courseId} className="rounded border p-3" open>
               <summary className="cursor-pointer font-medium">
-                {course.courseTitle} ({course.locale}) — {course.lessonsDone}/{course.lessonsTotal} ({course.percentComplete}%)
+                {course.courseTitle} ({course.locale}) — {course.lessonsDone}/
+                {course.lessonsTotal} ({course.percentComplete}%)
               </summary>
               {course.completedLessons.length === 0 ? (
-                <p className="text-muted-foreground mt-2 text-sm">No lessons completed yet.</p>
+                <p className="text-muted-foreground mt-2 text-sm">
+                  No lessons completed yet.
+                </p>
               ) : (
                 <ul className="mt-2 space-y-1 text-sm">
                   {course.completedLessons.map((ls) => (
-                    <li key={ls.lessonId} className="flex justify-between border-b py-1">
+                    <li
+                      key={ls.lessonId}
+                      className="flex justify-between border-b py-1"
+                    >
                       <span>{ls.lessonTitle}</span>
                       <span dir="ltr" className="text-muted-foreground">
-                        {ls.quizTotal > 0 ? `Quiz ${ls.quizCorrect}/${ls.quizTotal}` : 'Done'}
+                        {ls.quizTotal > 0
+                          ? `Quiz ${ls.quizCorrect}/${ls.quizTotal}`
+                          : 'Done'}
                       </span>
                     </li>
                   ))}
@@ -572,23 +596,54 @@ export function MemberDetailPage() {
               onChange={setEntPlanSlug}
               options={[
                 { value: '', label: 'Custom scope' },
-                ...(plans.data?.items ?? []).map((p) => ({ value: p.slug, label: p.titleEn })),
+                ...(plans.data?.items ?? []).map((p) => ({
+                  value: p.slug,
+                  label: p.titleEn,
+                })),
               ]}
             />
             {!entPlanSlug ? (
               <>
-                <TextField id="ent-st" label="Scope type" value={entScopeType} onChange={setEntScopeType} />
-                <TextField id="ent-sk" label="Scope key" value={entScopeKey} onChange={setEntScopeKey} placeholder="calculus or mentoring.1on1" />
+                <TextField
+                  id="ent-st"
+                  label="Scope type"
+                  value={entScopeType}
+                  onChange={setEntScopeType}
+                />
+                <TextField
+                  id="ent-sk"
+                  label="Scope key"
+                  value={entScopeKey}
+                  onChange={setEntScopeKey}
+                  placeholder="calculus or mentoring.1on1"
+                />
               </>
             ) : null}
-            <TextField id="ent-q" label="Quota total (blank=unlimited)" value={entQuota} onChange={setEntQuota} />
-            <TextField id="ent-d" label="Duration days (blank=permanent)" value={entDays} onChange={setEntDays} />
-            <TextField id="ent-r" label={tr('Reason')} value={entReason} onChange={setEntReason} />
+            <TextField
+              id="ent-q"
+              label="Quota total (blank=unlimited)"
+              value={entQuota}
+              onChange={setEntQuota}
+            />
+            <TextField
+              id="ent-d"
+              label="Duration days (blank=permanent)"
+              value={entDays}
+              onChange={setEntDays}
+            />
+            <TextField
+              id="ent-r"
+              label={tr('Reason')}
+              value={entReason}
+              onChange={setEntReason}
+            />
           </div>
           <button
             type="button"
             className="admin-button"
-            disabled={(!entPlanSlug && !entScopeKey.trim()) || grantEnt.isPending}
+            disabled={
+              (!entPlanSlug && !entScopeKey.trim()) || grantEnt.isPending
+            }
             onClick={() =>
               void run(
                 () =>
@@ -616,7 +671,10 @@ export function MemberDetailPage() {
               onChange={setSelectedGroupSlug}
               options={[
                 { value: '', label: 'Select group…' },
-                ...(groups.data?.items ?? []).map((g) => ({ value: g.slug, label: g.nameFa })),
+                ...(groups.data?.items ?? []).map((g) => ({
+                  value: g.slug,
+                  label: g.nameFa,
+                })),
               ]}
             />
             <button
@@ -638,7 +696,10 @@ export function MemberDetailPage() {
           {entitlements.data?.groups.length ? (
             <div className="flex flex-wrap gap-2">
               {entitlements.data.groups.map((g) => (
-                <span key={g.id} className="inline-flex items-center gap-2 rounded border px-2 py-1 text-sm">
+                <span
+                  key={g.id}
+                  className="inline-flex items-center gap-2 rounded border px-2 py-1 text-sm"
+                >
                   {g.nameFa}
                   <button
                     type="button"
@@ -664,11 +725,34 @@ export function MemberDetailPage() {
               rows={entitlements.data.items}
               rowKey={(e) => e.id}
               columns={[
-                { key: 'scope', header: 'Scope', render: (e) => <code dir="ltr">{e.scopeType}:{e.scopeKey}</code> },
+                {
+                  key: 'scope',
+                  header: 'Scope',
+                  render: (e) => (
+                    <code dir="ltr">
+                      {e.scopeType}:{e.scopeKey}
+                    </code>
+                  ),
+                },
                 { key: 'source', header: 'Source', render: (e) => e.source },
-                { key: 'quota', header: 'Quota', render: (e) => (e.quotaTotal !== null ? `${e.quotaRemaining}/${e.quotaTotal}` : '∞') },
-                { key: 'active', header: 'Active', render: (e) => (e.isActive ? 'Yes' : 'No') },
-                { key: 'exp', header: 'Expires', render: (e) => <DateText value={e.expiresAt} /> },
+                {
+                  key: 'quota',
+                  header: 'Quota',
+                  render: (e) =>
+                    e.quotaTotal !== null
+                      ? `${e.quotaRemaining}/${e.quotaTotal}`
+                      : '∞',
+                },
+                {
+                  key: 'active',
+                  header: 'Active',
+                  render: (e) => (e.isActive ? 'Yes' : 'No'),
+                },
+                {
+                  key: 'exp',
+                  header: 'Expires',
+                  render: (e) => <DateText value={e.expiresAt} />,
+                },
                 {
                   key: 'rev',
                   header: '',
@@ -701,24 +785,40 @@ export function MemberDetailPage() {
           {wallet.data ? (
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="rounded border p-3">
-                <div className="text-muted-foreground text-xs">{tr('Available balance')}</div>
-                <div className="text-2xl font-bold tabular-nums">{wallet.data.wallet.available}</div>
+                <div className="text-muted-foreground text-xs">
+                  {tr('Available balance')}
+                </div>
+                <div className="text-2xl font-bold tabular-nums">
+                  {wallet.data.wallet.available}
+                </div>
               </div>
               <div className="rounded border p-3">
-                <div className="text-muted-foreground text-xs">{tr('Reserved')}</div>
-                <div className="text-xl font-semibold tabular-nums">{wallet.data.wallet.reserved}</div>
+                <div className="text-muted-foreground text-xs">
+                  {tr('Reserved')}
+                </div>
+                <div className="text-xl font-semibold tabular-nums">
+                  {wallet.data.wallet.reserved}
+                </div>
               </div>
               <div className="rounded border p-3">
-                <div className="text-muted-foreground text-xs">Promo / Monthly / Purchased</div>
+                <div className="text-muted-foreground text-xs">
+                  Promo / Monthly / Purchased
+                </div>
                 <div className="text-sm font-medium tabular-nums" dir="ltr">
-                  {wallet.data.wallet.promo} / {wallet.data.wallet.monthly} / {wallet.data.wallet.purchased}
+                  {wallet.data.wallet.promo} / {wallet.data.wallet.monthly} /{' '}
+                  {wallet.data.wallet.purchased}
                 </div>
               </div>
             </div>
           ) : null}
 
           <div className="grid gap-3 sm:grid-cols-4">
-            <TextField id="cw-delta" label="Delta (+/-)" value={creditDelta} onChange={setCreditDelta} />
+            <TextField
+              id="cw-delta"
+              label="Delta (+/-)"
+              value={creditDelta}
+              onChange={setCreditDelta}
+            />
             <SelectField
               id="cw-bucket"
               label="Bucket (for grants)"
@@ -730,7 +830,12 @@ export function MemberDetailPage() {
                 { value: 'purchased', label: 'Purchased' },
               ]}
             />
-            <TextField id="cw-reason" label={`${tr('Reason')} (required)`} value={creditReason} onChange={setCreditReason} />
+            <TextField
+              id="cw-reason"
+              label={`${tr('Reason')} (required)`}
+              value={creditReason}
+              onChange={setCreditReason}
+            />
             <div className="flex items-end">
               <button
                 type="button"
@@ -762,10 +867,30 @@ export function MemberDetailPage() {
               columns={[
                 { key: 'type', header: 'Type', render: (e) => e.entryType },
                 { key: 'bucket', header: 'Bucket', render: (e) => e.bucket },
-                { key: 'delta', header: 'Delta', render: (e) => <span dir="ltr">{e.delta >= 0 ? `+${e.delta}` : e.delta}</span> },
-                { key: 'bal', header: 'Balance', render: (e) => e.balanceAfter },
-                { key: 'note', header: 'Note', render: (e) => e.note || e.featureKey || '—' },
-                { key: 'at', header: 'When', render: (e) => <DateText value={e.createdAt} withTime /> },
+                {
+                  key: 'delta',
+                  header: 'Delta',
+                  render: (e) => (
+                    <span dir="ltr">
+                      {e.delta >= 0 ? `+${e.delta}` : e.delta}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'bal',
+                  header: 'Balance',
+                  render: (e) => e.balanceAfter,
+                },
+                {
+                  key: 'note',
+                  header: 'Note',
+                  render: (e) => e.note || e.featureKey || '—',
+                },
+                {
+                  key: 'at',
+                  header: 'When',
+                  render: (e) => <DateText value={e.createdAt} withTime />,
+                },
               ]}
             />
           ) : null}
@@ -779,22 +904,46 @@ export function MemberDetailPage() {
             <>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded border p-3">
-                  <div className="text-muted-foreground text-xs">Points balance</div>
-                  <div className="text-2xl font-bold tabular-nums">{points.data.wallet.balance}</div>
+                  <div className="text-muted-foreground text-xs">
+                    Points balance
+                  </div>
+                  <div className="text-2xl font-bold tabular-nums">
+                    {points.data.wallet.balance}
+                  </div>
                 </div>
                 <div className="rounded border p-3">
-                  <div className="text-muted-foreground text-xs">Referral code</div>
-                  <code dir="ltr" className="text-lg font-semibold">{points.data.referralCode}</code>
+                  <div className="text-muted-foreground text-xs">
+                    Referral code
+                  </div>
+                  <code dir="ltr" className="text-lg font-semibold">
+                    {points.data.referralCode}
+                  </code>
                 </div>
                 <div className="rounded border p-3">
-                  <div className="text-muted-foreground text-xs">Referred by</div>
-                  <div className="text-sm">{points.data.referredBy ? points.data.referredBy.email : '—'}</div>
+                  <div className="text-muted-foreground text-xs">
+                    Referred by
+                  </div>
+                  <div className="text-sm">
+                    {points.data.referredBy
+                      ? points.data.referredBy.email
+                      : '—'}
+                  </div>
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <TextField id="pt-delta" label="Points delta (+/-)" value={pointsDelta} onChange={setPointsDelta} />
-                <TextField id="pt-reason" label={`${tr('Reason')} (required)`} value={pointsReason} onChange={setPointsReason} />
+                <TextField
+                  id="pt-delta"
+                  label="Points delta (+/-)"
+                  value={pointsDelta}
+                  onChange={setPointsDelta}
+                />
+                <TextField
+                  id="pt-reason"
+                  label={`${tr('Reason')} (required)`}
+                  value={pointsReason}
+                  onChange={setPointsReason}
+                />
                 <div className="flex items-end">
                   <button
                     type="button"
@@ -823,10 +972,26 @@ export function MemberDetailPage() {
                 rowKey={(l) => l.id}
                 columns={[
                   { key: 'ev', header: 'Event', render: (l) => l.eventType },
-                  { key: 'delta', header: 'Delta', render: (l) => <span dir="ltr">{l.delta >= 0 ? `+${l.delta}` : l.delta}</span> },
-                  { key: 'bal', header: 'Balance', render: (l) => l.balanceAfter },
+                  {
+                    key: 'delta',
+                    header: 'Delta',
+                    render: (l) => (
+                      <span dir="ltr">
+                        {l.delta >= 0 ? `+${l.delta}` : l.delta}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'bal',
+                    header: 'Balance',
+                    render: (l) => l.balanceAfter,
+                  },
                   { key: 'note', header: 'Note', render: (l) => l.note || '—' },
-                  { key: 'at', header: 'When', render: (l) => <DateText value={l.createdAt} withTime /> },
+                  {
+                    key: 'at',
+                    header: 'When',
+                    render: (l) => <DateText value={l.createdAt} withTime />,
+                  },
                 ]}
               />
             </>

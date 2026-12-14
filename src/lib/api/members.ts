@@ -93,7 +93,9 @@ export interface MemberFilters {
   pageSize?: number
 }
 
-export async function fetchMembers(filters: MemberFilters): Promise<MemberListOut> {
+export async function fetchMembers(
+  filters: MemberFilters,
+): Promise<MemberListOut> {
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
   if (filters.state) params.set('state', filters.state)
@@ -130,19 +132,33 @@ export async function updateMember(
 
 export async function grantMembership(
   id: number,
-  payload: { area: MembershipArea; role: MembershipRole; state?: MembershipState },
+  payload: {
+    area: MembershipArea
+    role: MembershipRole
+    state?: MembershipState
+  },
 ): Promise<{ membership: MembershipOut }> {
-  return adminJson<{ membership: MembershipOut }>(`/members/${id}/memberships`, {
-    method: 'POST',
-    ...jsonBody(payload),
+  return adminJson<{ membership: MembershipOut }>(
+    `/members/${id}/memberships`,
+    {
+      method: 'POST',
+      ...jsonBody(payload),
+    },
+  )
+}
+
+export async function revokeMembership(
+  id: number,
+  area: MembershipArea,
+): Promise<void> {
+  return adminJson<void>(`/members/${id}/memberships/${area}`, {
+    method: 'DELETE',
   })
 }
 
-export async function revokeMembership(id: number, area: MembershipArea): Promise<void> {
-  return adminJson<void>(`/members/${id}/memberships/${area}`, { method: 'DELETE' })
-}
-
-export async function resendVerification(id: number): Promise<{ status: string }> {
+export async function resendVerification(
+  id: number,
+): Promise<{ status: string }> {
   return adminJson<{ status: string }>(`/members/${id}/verification/resend`, {
     method: 'POST',
   })
@@ -160,10 +176,13 @@ export async function enrollMember(
   id: number,
   courseId: number,
 ): Promise<{ enrollment: MemberEnrollmentOut }> {
-  return adminJson<{ enrollment: MemberEnrollmentOut }>(`/members/${id}/enrollments`, {
-    method: 'POST',
-    ...jsonBody({ courseId }),
-  })
+  return adminJson<{ enrollment: MemberEnrollmentOut }>(
+    `/members/${id}/enrollments`,
+    {
+      method: 'POST',
+      ...jsonBody({ courseId }),
+    },
+  )
 }
 
 export interface CourseEnrollmentsOut {
@@ -204,7 +223,9 @@ export interface MemberLearningDetailOut {
   } | null
 }
 
-export async function verifyMemberManually(id: number): Promise<MemberDetailOut> {
+export async function verifyMemberManually(
+  id: number,
+): Promise<MemberDetailOut> {
   return adminJson<MemberDetailOut>(`/members/${id}/verify`, {
     method: 'POST',
     ...jsonBody({}),
@@ -220,13 +241,26 @@ export async function fetchMemberLearningDetail(
 export async function addMemberGroup(
   id: number,
   payload: { groupId?: number; groupSlug?: string; role?: string },
-): Promise<{ group: { id: number; slug: string; nameFa: string; nameEn: string; role: string } }> {
+): Promise<{
+  group: {
+    id: number
+    slug: string
+    nameFa: string
+    nameEn: string
+    role: string
+  }
+}> {
   return adminJson(`/members/${id}/groups`, {
     method: 'POST',
     ...jsonBody(payload),
   })
 }
 
-export async function removeMemberGroup(id: number, groupId: number): Promise<void> {
-  return adminJson<void>(`/members/${id}/groups/${groupId}`, { method: 'DELETE' })
+export async function removeMemberGroup(
+  id: number,
+  groupId: number,
+): Promise<void> {
+  return adminJson<void>(`/members/${id}/groups/${groupId}`, {
+    method: 'DELETE',
+  })
 }

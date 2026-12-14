@@ -12,11 +12,7 @@ export type TargetType =
   | 'feature'
 
 export type AccessMode =
-  | 'public'
-  | 'authenticated'
-  | 'entitled'
-  | 'credit_gated'
-  | 'staff_only'
+  'public' | 'authenticated' | 'entitled' | 'credit_gated' | 'staff_only'
 
 export interface AccessPolicyOut {
   id: number
@@ -121,7 +117,9 @@ export const fetchAccessTree = (courseSlug?: string) =>
   adminJson<{
     learningSectionPolicy: AccessPolicyOut | null
     courses: AccessTreeCourseOut[]
-  }>(`/access/tree${courseSlug ? `?courseSlug=${encodeURIComponent(courseSlug)}` : ''}`)
+  }>(
+    `/access/tree${courseSlug ? `?courseSlug=${encodeURIComponent(courseSlug)}` : ''}`,
+  )
 
 export const fetchGroups = () =>
   adminJson<{ items: MemberGroupOut[] }>('/access/groups')
@@ -169,7 +167,13 @@ export const deletePlan = (id: number) =>
 
 export const fetchMemberEntitlements = (memberId: number) =>
   adminJson<{
-    groups: { id: number; slug: string; nameFa: string; nameEn: string; role: string }[]
+    groups: {
+      id: number
+      slug: string
+      nameFa: string
+      nameEn: string
+      role: string
+    }[]
     items: EntitlementOut[]
   }>(`/members/${memberId}/entitlements`)
 

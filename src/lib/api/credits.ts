@@ -71,12 +71,20 @@ export const fetchMemberWallet = (memberId: number) =>
 
 export const adjustMemberCredits = (
   memberId: number,
-  payload: { delta: number; bucket?: string; expiresDays?: number | null; reason: string },
+  payload: {
+    delta: number
+    bucket?: string
+    expiresDays?: number | null
+    reason: string
+  },
 ) =>
-  adminJson<{ wallet: WalletSummaryOut }>(`/members/${memberId}/credits/adjust`, {
-    method: 'POST',
-    ...json(payload),
-  })
+  adminJson<{ wallet: WalletSummaryOut }>(
+    `/members/${memberId}/credits/adjust`,
+    {
+      method: 'POST',
+      ...json(payload),
+    },
+  )
 
 export const fetchValuations = () =>
   adminJson<{
@@ -112,7 +120,9 @@ export const updateRateCard = (id: number, payload: Record<string, unknown>) =>
 export const deleteRateCard = (id: number) =>
   adminJson<void>(`/credits/rate-cards/${id}`, { method: 'DELETE' })
 
-export const fetchGlobalLedger = (params: { page?: number; q?: string } = {}) => {
+export const fetchGlobalLedger = (
+  params: { page?: number; q?: string } = {},
+) => {
   const qs = new URLSearchParams()
   if (params.page) qs.set('page', String(params.page))
   if (params.q) qs.set('q', params.q)

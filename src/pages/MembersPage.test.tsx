@@ -182,12 +182,10 @@ describe('MemberDetailPage', () => {
   })
 
   it('suspends through the state control and reports it', async () => {
-    const update = vi
-      .spyOn(membersApi, 'updateMember')
-      .mockResolvedValue({
-        ...DETAIL,
-        account: { ...DETAIL.account, state: 'suspended' },
-      })
+    const update = vi.spyOn(membersApi, 'updateMember').mockResolvedValue({
+      ...DETAIL,
+      account: { ...DETAIL.account, state: 'suspended' },
+    })
     wrap(<MemberDetailPage />, '/members/7')
     await screen.findByRole('heading', { name: 'Reader' })
 

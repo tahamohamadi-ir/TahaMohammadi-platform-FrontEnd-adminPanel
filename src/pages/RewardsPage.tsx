@@ -27,7 +27,8 @@ export function RewardsPage() {
   const [titleFa, setTitleFa] = useState('')
   const [titleEn, setTitleEn] = useState('')
   const [pointsCost, setPointsCost] = useState('200')
-  const [rewardKind, setRewardKind] = useState<RewardCatalogItemOut['rewardKind']>('personal_discount')
+  const [rewardKind, setRewardKind] =
+    useState<RewardCatalogItemOut['rewardKind']>('personal_discount')
   const [discountPct, setDiscountPct] = useState('20')
   const [creditAmt, setCreditAmt] = useState('25')
   const [planSlug, setPlanSlug] = useState('')
@@ -36,7 +37,8 @@ export function RewardsPage() {
     <main className="page">
       <h1>{tr('Points & Rewards')}</h1>
       <p className="text-muted-foreground max-w-3xl">
-        Server-verified gamification point rules (earned from real lesson/course completions and referrals) and redeemable rewards store.
+        Server-verified gamification point rules (earned from real lesson/course
+        completions and referrals) and redeemable rewards store.
       </p>
 
       <section className="admin-panel space-y-3">
@@ -47,10 +49,22 @@ export function RewardsPage() {
             rows={rules.data.items}
             rowKey={(r) => r.eventType}
             columns={[
-              { key: 'ev', header: 'Event', render: (r) => <code dir="ltr">{r.eventType}</code> },
-              { key: 'title', header: 'Title', render: (r) => `${r.titleFa} / ${r.titleEn}` },
+              {
+                key: 'ev',
+                header: 'Event',
+                render: (r) => <code dir="ltr">{r.eventType}</code>,
+              },
+              {
+                key: 'title',
+                header: 'Title',
+                render: (r) => `${r.titleFa} / ${r.titleEn}`,
+              },
               { key: 'pts', header: 'Points', render: (r) => r.pointsAwarded },
-              { key: 'cap', header: 'Daily cap', render: (r) => r.dailyCapPoints ?? '∞' },
+              {
+                key: 'cap',
+                header: 'Daily cap',
+                render: (r) => r.dailyCapPoints ?? '∞',
+              },
               {
                 key: 'act',
                 header: '',
@@ -77,39 +91,90 @@ export function RewardsPage() {
       <section className="admin-panel space-y-4">
         <h2>Rewards Catalog</h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <TextField id="rw-slug" label="Slug" value={slug} onChange={setSlug} placeholder="off-20" />
-          <TextField id="rw-fa" label="Title (FA)" value={titleFa} onChange={setTitleFa} placeholder="کد تخفیف ۲۰٪" />
-          <TextField id="rw-en" label="Title (EN)" value={titleEn} onChange={setTitleEn} placeholder="20% Off Discount" />
-          <TextField id="rw-pts" label="Points cost" value={pointsCost} onChange={setPointsCost} />
+          <TextField
+            id="rw-slug"
+            label="Slug"
+            value={slug}
+            onChange={setSlug}
+            placeholder="off-20"
+          />
+          <TextField
+            id="rw-fa"
+            label="Title (FA)"
+            value={titleFa}
+            onChange={setTitleFa}
+            placeholder="کد تخفیف ۲۰٪"
+          />
+          <TextField
+            id="rw-en"
+            label="Title (EN)"
+            value={titleEn}
+            onChange={setTitleEn}
+            placeholder="20% Off Discount"
+          />
+          <TextField
+            id="rw-pts"
+            label="Points cost"
+            value={pointsCost}
+            onChange={setPointsCost}
+          />
           <SelectField
             id="rw-kind"
             label="Reward kind"
             value={rewardKind}
-            onChange={(v) => setRewardKind(v as RewardCatalogItemOut['rewardKind'])}
+            onChange={(v) =>
+              setRewardKind(v as RewardCatalogItemOut['rewardKind'])
+            }
             options={[
               { value: 'personal_discount', label: 'Personal discount code' },
               { value: 'credit_pack', label: 'Credit pack' },
-              { value: 'entitlement_unlock', label: 'Plan / entitlement unlock' },
+              {
+                value: 'entitlement_unlock',
+                label: 'Plan / entitlement unlock',
+              },
             ]}
           />
           {rewardKind === 'personal_discount' ? (
-            <TextField id="rw-dp" label="Discount percent" value={discountPct} onChange={setDiscountPct} />
+            <TextField
+              id="rw-dp"
+              label="Discount percent"
+              value={discountPct}
+              onChange={setDiscountPct}
+            />
           ) : null}
           {rewardKind === 'credit_pack' ? (
-            <TextField id="rw-ca" label="Credits granted" value={creditAmt} onChange={setCreditAmt} />
+            <TextField
+              id="rw-ca"
+              label="Credits granted"
+              value={creditAmt}
+              onChange={setCreditAmt}
+            />
           ) : null}
           {rewardKind === 'entitlement_unlock' ? (
-            <TextField id="rw-ps" label="Plan slug" value={planSlug} onChange={setPlanSlug} />
+            <TextField
+              id="rw-ps"
+              label="Plan slug"
+              value={planSlug}
+              onChange={setPlanSlug}
+            />
           ) : null}
         </div>
         <button
           type="button"
           className="admin-button"
-          disabled={!slug.trim() || !titleFa.trim() || !titleEn.trim() || createItem.isPending}
+          disabled={
+            !slug.trim() ||
+            !titleFa.trim() ||
+            !titleEn.trim() ||
+            createItem.isPending
+          }
           onClick={async () => {
             const config =
               rewardKind === 'personal_discount'
-                ? { discount_type: 'percent', discount_value: Number(discountPct || 10) }
+                ? {
+                    discount_type: 'percent',
+                    discount_value: Number(discountPct || 10),
+                  }
                 : rewardKind === 'credit_pack'
                   ? { credit_amount: Number(creditAmt || 10) }
                   : { plan_slug: planSlug.trim(), duration_days: 7 }
@@ -136,11 +201,27 @@ export function RewardsPage() {
             rows={catalog.data.items}
             rowKey={(c) => c.id}
             columns={[
-              { key: 'slug', header: 'Slug', render: (c) => <code dir="ltr">{c.slug}</code> },
-              { key: 'title', header: 'Title', render: (c) => `${c.titleFa} / ${c.titleEn}` },
-              { key: 'cost', header: 'Cost', render: (c) => `${c.pointsCost} pts` },
+              {
+                key: 'slug',
+                header: 'Slug',
+                render: (c) => <code dir="ltr">{c.slug}</code>,
+              },
+              {
+                key: 'title',
+                header: 'Title',
+                render: (c) => `${c.titleFa} / ${c.titleEn}`,
+              },
+              {
+                key: 'cost',
+                header: 'Cost',
+                render: (c) => `${c.pointsCost} pts`,
+              },
               { key: 'kind', header: 'Kind', render: (c) => c.rewardKind },
-              { key: 'count', header: 'Redeemed', render: (c) => c.redeemedCount },
+              {
+                key: 'count',
+                header: 'Redeemed',
+                render: (c) => c.redeemedCount,
+              },
               {
                 key: 'del',
                 header: '',
@@ -167,11 +248,25 @@ export function RewardsPage() {
             rows={redemptions.data.items}
             rowKey={(r) => r.id}
             columns={[
-              { key: 'email', header: 'Member', render: (r) => <span dir="ltr">{r.memberEmail}</span> },
+              {
+                key: 'email',
+                header: 'Member',
+                render: (r) => <span dir="ltr">{r.memberEmail}</span>,
+              },
               { key: 'item', header: 'Reward', render: (r) => r.titleEn },
               { key: 'pts', header: 'Points', render: (r) => r.pointsSpent },
-              { key: 'out', header: 'Issued', render: (r) => r.issuedCode || (r.grantedCredits ? `${r.grantedCredits} cr` : '—') },
-              { key: 'at', header: 'When', render: (r) => <DateText value={r.createdAt} withTime /> },
+              {
+                key: 'out',
+                header: 'Issued',
+                render: (r) =>
+                  r.issuedCode ||
+                  (r.grantedCredits ? `${r.grantedCredits} cr` : '—'),
+              },
+              {
+                key: 'at',
+                header: 'When',
+                render: (r) => <DateText value={r.createdAt} withTime />,
+              },
             ]}
           />
         ) : null}

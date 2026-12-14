@@ -171,9 +171,13 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
     })
 
     wrap(<PromotionsPage />)
-    const bulkBtn = await screen.findByRole('button', { name: 'Bulk generate codes' })
+    const bulkBtn = await screen.findByRole('button', {
+      name: 'Bulk generate codes',
+    })
     fireEvent.click(bulkBtn)
-    expect(await screen.findByRole('button', { name: /Download CSV \(1\)/ })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: /Download CSV \(1\)/ }),
+    ).toBeInTheDocument()
   })
 
   it('PlansPage and RewardsPage render data from API cleanly', async () => {
@@ -211,7 +215,9 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
       ],
     })
     vi.spyOn(rewardsApi, 'fetchRewardCatalog').mockResolvedValue({ items: [] })
-    vi.spyOn(rewardsApi, 'fetchRewardRedemptions').mockResolvedValue({ items: [] })
+    vi.spyOn(rewardsApi, 'fetchRewardRedemptions').mockResolvedValue({
+      items: [],
+    })
 
     wrap(
       <>

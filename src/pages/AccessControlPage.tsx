@@ -8,7 +8,12 @@ import {
   TextField,
 } from '@/components/ui/primitives'
 import { EmptyState, LoadingState } from '@/components/ui/states'
-import type { AccessMode, AccessPolicyOut, MemberGroupOut, TargetType } from '@/lib/api/access'
+import type {
+  AccessMode,
+  AccessPolicyOut,
+  MemberGroupOut,
+  TargetType,
+} from '@/lib/api/access'
 import {
   useAccessPolicies,
   useAccessTree,
@@ -99,7 +104,8 @@ export function AccessControlPage() {
     <main className="page">
       <h1>{tr('Access & Groups')}</h1>
       <p className="text-muted-foreground max-w-3xl">
-        Configure access inheritance across sections, courses, chapters, lessons, tools and services, and manage cohort groups.
+        Configure access inheritance across sections, courses, chapters,
+        lessons, tools and services, and manage cohort groups.
       </p>
 
       <div className="flex flex-wrap gap-2" role="tablist">
@@ -135,7 +141,9 @@ export function AccessControlPage() {
             />
           </div>
 
-          {tree.isLoading ? <LoadingState label="Loading access tree…" /> : null}
+          {tree.isLoading ? (
+            <LoadingState label="Loading access tree…" />
+          ) : null}
           {tree.isError ? (
             <Notice tone="error" title="Could not load access tree">
               Check your connection and retry.
@@ -148,15 +156,23 @@ export function AccessControlPage() {
             ) : (
               <div className="space-y-4">
                 {tree.data.courses.map((course) => (
-                  <div key={course.slug} className="rounded border p-4 space-y-3">
+                  <div
+                    key={course.slug}
+                    className="rounded border p-4 space-y-3"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <strong>{course.title}</strong>{' '}
-                        <code dir="ltr" className="text-muted-foreground text-xs">
+                        <code
+                          dir="ltr"
+                          className="text-muted-foreground text-xs"
+                        >
                           {course.targetKey}
                         </code>
                         <span className="ms-2 rounded bg-muted px-2 py-0.5 text-xs">
-                          {course.policy ? tr('Override') : `${tr('Inherited')} (${course.inheritedFrom})`}
+                          {course.policy
+                            ? tr('Override')
+                            : `${tr('Inherited')} (${course.inheritedFrom})`}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -165,7 +181,11 @@ export function AccessControlPage() {
                           className="admin-input"
                           value={course.effectiveMode}
                           onChange={(e) =>
-                            void savePolicy('course', course.targetKey, e.target.value as AccessMode)
+                            void savePolicy(
+                              'course',
+                              course.targetKey,
+                              e.target.value as AccessMode,
+                            )
                           }
                         >
                           {MODE_OPTIONS.map((opt) => (
@@ -187,12 +207,19 @@ export function AccessControlPage() {
                     </div>
 
                     {course.chapters.map((chap) => (
-                      <div key={chap.targetKey} className="ms-4 border-s ps-4 space-y-2">
+                      <div
+                        key={chap.targetKey}
+                        className="ms-4 border-s ps-4 space-y-2"
+                      >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-medium">
                             {chap.title}{' '}
                             <span className="text-muted-foreground text-xs">
-                              ({chap.policy ? tr('Override') : `${tr('Inherited')}: ${chap.inheritedFrom}`})
+                              (
+                              {chap.policy
+                                ? tr('Override')
+                                : `${tr('Inherited')}: ${chap.inheritedFrom}`}
+                              )
                             </span>
                           </span>
                           <div className="flex items-center gap-2">
@@ -201,7 +228,11 @@ export function AccessControlPage() {
                               className="admin-input"
                               value={chap.effectiveMode}
                               onChange={(e) =>
-                                void savePolicy('chapter', chap.targetKey, e.target.value as AccessMode)
+                                void savePolicy(
+                                  'chapter',
+                                  chap.targetKey,
+                                  e.target.value as AccessMode,
+                                )
                               }
                             >
                               {MODE_OPTIONS.map((opt) => (
@@ -230,7 +261,11 @@ export function AccessControlPage() {
                             <span>
                               {lesson.title}{' '}
                               <span className="text-muted-foreground text-xs">
-                                ({lesson.policy ? tr('Override') : `${tr('Inherited')}: ${lesson.inheritedFrom}`})
+                                (
+                                {lesson.policy
+                                  ? tr('Override')
+                                  : `${tr('Inherited')}: ${lesson.inheritedFrom}`}
+                                )
                               </span>
                             </span>
                             <div className="flex items-center gap-2">
@@ -239,7 +274,11 @@ export function AccessControlPage() {
                                 className="admin-input"
                                 value={lesson.effectiveMode}
                                 onChange={(e) =>
-                                  void savePolicy('lesson', lesson.targetKey, e.target.value as AccessMode)
+                                  void savePolicy(
+                                    'lesson',
+                                    lesson.targetKey,
+                                    e.target.value as AccessMode,
+                                  )
                                 }
                               >
                                 {MODE_OPTIONS.map((opt) => (
@@ -252,7 +291,9 @@ export function AccessControlPage() {
                                 <button
                                   type="button"
                                   className="admin-button admin-button--secondary"
-                                  onClick={() => void clearOverride(lesson.policy)}
+                                  onClick={() =>
+                                    void clearOverride(lesson.policy)
+                                  }
                                 >
                                   Reset
                                 </button>
@@ -303,7 +344,12 @@ export function AccessControlPage() {
               placeholder="e.g. 5"
             />
           </div>
-          <TextField id="pol-note" label="Note" value={note} onChange={setNote} />
+          <TextField
+            id="pol-note"
+            label="Note"
+            value={note}
+            onChange={setNote}
+          />
           <button
             type="button"
             className="admin-button"
@@ -326,9 +372,21 @@ export function AccessControlPage() {
               rows={policies.data.items}
               rowKey={(r) => r.id}
               columns={[
-                { key: 'target', header: 'Target', render: (r) => <code dir="ltr">{r.targetType}:{r.targetKey}</code> },
+                {
+                  key: 'target',
+                  header: 'Target',
+                  render: (r) => (
+                    <code dir="ltr">
+                      {r.targetType}:{r.targetKey}
+                    </code>
+                  ),
+                },
                 { key: 'mode', header: 'Mode', render: (r) => r.accessMode },
-                { key: 'cost', header: 'Credit cost', render: (r) => r.creditCost ?? '—' },
+                {
+                  key: 'cost',
+                  header: 'Credit cost',
+                  render: (r) => r.creditCost ?? '—',
+                },
                 { key: 'note', header: 'Note', render: (r) => r.note || '—' },
                 {
                   key: 'actions',
@@ -353,14 +411,32 @@ export function AccessControlPage() {
         <section className="admin-panel space-y-4">
           <h2>Create Cohort / Member Group</h2>
           <div className="grid gap-3 sm:grid-cols-3">
-            <TextField id="grp-slug" label="Slug" value={groupSlug} onChange={setGroupSlug} placeholder="la-fall-1405" />
-            <TextField id="grp-fa" label="Name (FA)" value={groupFa} onChange={setGroupFa} />
-            <TextField id="grp-en" label="Name (EN)" value={groupEn} onChange={setGroupEn} />
+            <TextField
+              id="grp-slug"
+              label="Slug"
+              value={groupSlug}
+              onChange={setGroupSlug}
+              placeholder="la-fall-1405"
+            />
+            <TextField
+              id="grp-fa"
+              label="Name (FA)"
+              value={groupFa}
+              onChange={setGroupFa}
+            />
+            <TextField
+              id="grp-en"
+              label="Name (EN)"
+              value={groupEn}
+              onChange={setGroupEn}
+            />
           </div>
           <button
             type="button"
             className="admin-button"
-            disabled={!groupSlug.trim() || !groupFa.trim() || createGroup.isPending}
+            disabled={
+              !groupSlug.trim() || !groupFa.trim() || createGroup.isPending
+            }
             onClick={async () => {
               await createGroup.mutateAsync({
                 slug: groupSlug.trim(),
@@ -404,9 +480,13 @@ function GroupCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <strong>{group.nameFa}</strong> ({group.nameEn || group.slug}) ·{' '}
-          <span className="text-muted-foreground text-sm">{group.memberCount} member(s)</span>
+          <span className="text-muted-foreground text-sm">
+            {group.memberCount} member(s)
+          </span>
         </div>
-        <code dir="ltr" className="text-xs">{group.slug}</code>
+        <code dir="ltr" className="text-xs">
+          {group.slug}
+        </code>
       </div>
       <div className="grid gap-2 sm:grid-cols-4">
         <SelectField
@@ -421,11 +501,28 @@ function GroupCard({
         />
         {!planSlug ? (
           <>
-            <TextField id={`grp-st-${group.id}`} label="Scope type" value={scopeType} onChange={setScopeType} />
-            <TextField id={`grp-sk-${group.id}`} label="Scope key" value={scopeKey} onChange={setScopeKey} placeholder="e.g. calculus" />
+            <TextField
+              id={`grp-st-${group.id}`}
+              label="Scope type"
+              value={scopeType}
+              onChange={setScopeType}
+            />
+            <TextField
+              id={`grp-sk-${group.id}`}
+              label="Scope key"
+              value={scopeKey}
+              onChange={setScopeKey}
+              placeholder="e.g. calculus"
+            />
           </>
         ) : null}
-        <TextField id={`grp-days-${group.id}`} label="Duration days" value={days} onChange={setDays} placeholder="Permanent" />
+        <TextField
+          id={`grp-days-${group.id}`}
+          label="Duration days"
+          value={days}
+          onChange={setDays}
+          placeholder="Permanent"
+        />
       </div>
       <button
         type="button"

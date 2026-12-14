@@ -36,7 +36,9 @@ export function CreditsPage() {
   const [titleEn, setTitleEn] = useState('HQ Speech-to-Text')
   const [unitType, setUnitType] = useState('audio_second')
   const [unitSize, setUnitSize] = useState('60')
-  const [roundingMode, setRoundingMode] = useState<'ceil' | 'exact' | 'floor'>('ceil')
+  const [roundingMode, setRoundingMode] = useState<'ceil' | 'exact' | 'floor'>(
+    'ceil',
+  )
   const [baseCost, setBaseCost] = useState('0')
   const [unitCost, setUnitCost] = useState('5')
   const [freeDaily, setFreeDaily] = useState('0')
@@ -54,7 +56,9 @@ export function CreditsPage() {
         ? Math.floor(rawBlocks)
         : rawBlocks
   const simCredits =
-    unitsNum <= 0 ? 0 : Number(baseCost || 0) + Math.round(blocks * Number(unitCost || 0))
+    unitsNum <= 0
+      ? 0
+      : Number(baseCost || 0) + Math.round(blocks * Number(unitCost || 0))
   const irtRate = Number(valuations.data?.active?.IRT?.amountPerCredit ?? 0)
   const usdRate = Number(valuations.data?.active?.USD?.amountPerCredit ?? 0)
 
@@ -89,10 +93,30 @@ export function CreditsPage() {
         <section className="admin-panel space-y-4">
           <h2>Create Rate Card (AI, STT, Mentoring)</h2>
           <div className="grid gap-3 sm:grid-cols-4">
-            <TextField id="rc-fk" label="Feature key" value={featureKey} onChange={setFeatureKey} />
-            <TextField id="rc-sk" label="Service key" value={serviceKey} onChange={setServiceKey} />
-            <TextField id="rc-tfa" label="Title (FA)" value={titleFa} onChange={setTitleFa} />
-            <TextField id="rc-ten" label="Title (EN)" value={titleEn} onChange={setTitleEn} />
+            <TextField
+              id="rc-fk"
+              label="Feature key"
+              value={featureKey}
+              onChange={setFeatureKey}
+            />
+            <TextField
+              id="rc-sk"
+              label="Service key"
+              value={serviceKey}
+              onChange={setServiceKey}
+            />
+            <TextField
+              id="rc-tfa"
+              label="Title (FA)"
+              value={titleFa}
+              onChange={setTitleFa}
+            />
+            <TextField
+              id="rc-ten"
+              label="Title (EN)"
+              value={titleEn}
+              onChange={setTitleEn}
+            />
             <SelectField
               id="rc-ut"
               label="Unit type"
@@ -108,7 +132,12 @@ export function CreditsPage() {
                 { value: 'mb', label: 'mb' },
               ]}
             />
-            <TextField id="rc-us" label="Unit size" value={unitSize} onChange={setUnitSize} />
+            <TextField
+              id="rc-us"
+              label="Unit size"
+              value={unitSize}
+              onChange={setUnitSize}
+            />
             <SelectField
               id="rc-rm"
               label="Rounding"
@@ -120,25 +149,56 @@ export function CreditsPage() {
                 { value: 'floor', label: 'floor' },
               ]}
             />
-            <TextField id="rc-uc" label="Unit cost (credits)" value={unitCost} onChange={setUnitCost} />
-            <TextField id="rc-bc" label="Base cost" value={baseCost} onChange={setBaseCost} />
-            <TextField id="rc-fd" label="Free daily units" value={freeDaily} onChange={setFreeDaily} />
-            <TextField id="rc-pc" label="Provider USD / unit" value={providerCost} onChange={setProviderCost} />
+            <TextField
+              id="rc-uc"
+              label="Unit cost (credits)"
+              value={unitCost}
+              onChange={setUnitCost}
+            />
+            <TextField
+              id="rc-bc"
+              label="Base cost"
+              value={baseCost}
+              onChange={setBaseCost}
+            />
+            <TextField
+              id="rc-fd"
+              label="Free daily units"
+              value={freeDaily}
+              onChange={setFreeDaily}
+            />
+            <TextField
+              id="rc-pc"
+              label="Provider USD / unit"
+              value={providerCost}
+              onChange={setProviderCost}
+            />
           </div>
 
           <div className="rounded border bg-muted/40 p-4 space-y-2">
             <strong>{tr('Live cost simulator')}</strong>
             <div className="flex flex-wrap items-end gap-4">
-              <TextField id="sim-u" label={`Sample units (${unitType})`} value={simUnits} onChange={setSimUnits} />
+              <TextField
+                id="sim-u"
+                label={`Sample units (${unitType})`}
+                value={simUnits}
+                onChange={setSimUnits}
+              />
               <div className="text-sm space-y-1">
                 <div>
-                  Estimated charge: <strong dir="ltr">{simCredits} credits</strong>
-                  {irtRate > 0 ? ` · ${Math.round(simCredits * irtRate).toLocaleString()} IRT` : ''}
-                  {usdRate > 0 ? ` · $${(simCredits * usdRate).toFixed(2)} USD` : ''}
+                  Estimated charge:{' '}
+                  <strong dir="ltr">{simCredits} credits</strong>
+                  {irtRate > 0
+                    ? ` · ${Math.round(simCredits * irtRate).toLocaleString()} IRT`
+                    : ''}
+                  {usdRate > 0
+                    ? ` · $${(simCredits * usdRate).toFixed(2)} USD`
+                    : ''}
                 </div>
                 {providerCost ? (
                   <div className="text-muted-foreground">
-                    Provider cost estimate: ${(unitsNum * Number(providerCost)).toFixed(4)} USD
+                    Provider cost estimate: $
+                    {(unitsNum * Number(providerCost)).toFixed(4)} USD
                   </div>
                 ) : null}
               </div>
@@ -175,10 +235,23 @@ export function CreditsPage() {
               rows={rateCards.data.items}
               rowKey={(r) => r.id}
               columns={[
-                { key: 'fk', header: 'Feature', render: (r) => <code dir="ltr">{r.featureKey}</code> },
+                {
+                  key: 'fk',
+                  header: 'Feature',
+                  render: (r) => <code dir="ltr">{r.featureKey}</code>,
+                },
                 { key: 'sk', header: 'Service', render: (r) => r.serviceKey },
-                { key: 'unit', header: 'Rule', render: (r) => `${r.unitCost} cr / ${r.unitSize} ${r.unitType} (${r.roundingMode})` },
-                { key: 'free', header: 'Free/day', render: (r) => r.freeDailyUnits },
+                {
+                  key: 'unit',
+                  header: 'Rule',
+                  render: (r) =>
+                    `${r.unitCost} cr / ${r.unitSize} ${r.unitType} (${r.roundingMode})`,
+                },
+                {
+                  key: 'free',
+                  header: 'Free/day',
+                  render: (r) => r.freeDailyUnits,
+                },
                 {
                   key: 'del',
                   header: '',
@@ -212,15 +285,29 @@ export function CreditsPage() {
                 { value: 'USD', label: 'USD (Dollar)' },
               ]}
             />
-            <TextField id="val-amt" label="Amount per 1 credit" value={amountPerCredit} onChange={setAmountPerCredit} />
-            <TextField id="val-note" label="Note" value={valNote} onChange={setValNote} />
+            <TextField
+              id="val-amt"
+              label="Amount per 1 credit"
+              value={amountPerCredit}
+              onChange={setAmountPerCredit}
+            />
+            <TextField
+              id="val-note"
+              label="Note"
+              value={valNote}
+              onChange={setValNote}
+            />
           </div>
           <button
             type="button"
             className="admin-button"
             disabled={createVal.isPending}
             onClick={async () => {
-              await createVal.mutateAsync({ currency, amountPerCredit, note: valNote })
+              await createVal.mutateAsync({
+                currency,
+                amountPerCredit,
+                note: valNote,
+              })
               toast.success(tr('Saved'))
             }}
           >
@@ -234,8 +321,16 @@ export function CreditsPage() {
               rowKey={(v) => v.id}
               columns={[
                 { key: 'cur', header: 'Currency', render: (v) => v.currency },
-                { key: 'amt', header: '1 Credit =', render: (v) => <span dir="ltr">{v.amountPerCredit}</span> },
-                { key: 'eff', header: 'Effective', render: (v) => <DateText value={v.effectiveFrom} withTime /> },
+                {
+                  key: 'amt',
+                  header: '1 Credit =',
+                  render: (v) => <span dir="ltr">{v.amountPerCredit}</span>,
+                },
+                {
+                  key: 'eff',
+                  header: 'Effective',
+                  render: (v) => <DateText value={v.effectiveFrom} withTime />,
+                },
                 { key: 'note', header: 'Note', render: (v) => v.note || '—' },
               ]}
             />
@@ -252,13 +347,37 @@ export function CreditsPage() {
               rows={ledger.data.items}
               rowKey={(e) => e.id}
               columns={[
-                { key: 'email', header: 'Member', render: (e) => <span dir="ltr">{e.memberEmail}</span> },
+                {
+                  key: 'email',
+                  header: 'Member',
+                  render: (e) => <span dir="ltr">{e.memberEmail}</span>,
+                },
                 { key: 'type', header: 'Type', render: (e) => e.entryType },
                 { key: 'bucket', header: 'Bucket', render: (e) => e.bucket },
-                { key: 'delta', header: 'Delta', render: (e) => <span dir="ltr">{e.delta >= 0 ? `+${e.delta}` : e.delta}</span> },
-                { key: 'bal', header: 'Balance', render: (e) => e.balanceAfter },
-                { key: 'note', header: 'Note', render: (e) => e.note || e.featureKey || '—' },
-                { key: 'at', header: 'When', render: (e) => <DateText value={e.createdAt} withTime /> },
+                {
+                  key: 'delta',
+                  header: 'Delta',
+                  render: (e) => (
+                    <span dir="ltr">
+                      {e.delta >= 0 ? `+${e.delta}` : e.delta}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'bal',
+                  header: 'Balance',
+                  render: (e) => e.balanceAfter,
+                },
+                {
+                  key: 'note',
+                  header: 'Note',
+                  render: (e) => e.note || e.featureKey || '—',
+                },
+                {
+                  key: 'at',
+                  header: 'When',
+                  render: (e) => <DateText value={e.createdAt} withTime />,
+                },
               ]}
             />
           ) : null}
