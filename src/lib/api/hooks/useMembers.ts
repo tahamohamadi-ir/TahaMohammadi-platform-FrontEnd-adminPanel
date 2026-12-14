@@ -32,7 +32,10 @@ export function useMembers(filters: MemberFilters) {
 }
 
 export function useMemberStats() {
-  return useQuery({ queryKey: ['members', 'stats'] as const, queryFn: fetchMemberStats })
+  return useQuery({
+    queryKey: ['members', 'stats'] as const,
+    queryFn: fetchMemberStats,
+  })
 }
 
 export function useMember(id: number | null) {
@@ -101,7 +104,10 @@ export function useResendVerification(id: number) {
 
 export function useAnonymizeMember(id: number) {
   const invalidate = useInvalidateMembers()
-  return useMutation({ mutationFn: () => anonymizeMember(id), onSuccess: invalidate })
+  return useMutation({
+    mutationFn: () => anonymizeMember(id),
+    onSuccess: invalidate,
+  })
 }
 
 export function useEnrollMember(id: number) {
@@ -131,8 +137,11 @@ export function useMemberLearningDetail(id: number | null) {
 export function useAddMemberGroup(id: number) {
   const invalidate = useInvalidateMembers()
   return useMutation({
-    mutationFn: (payload: { groupId?: number; groupSlug?: string; role?: string }) =>
-      addMemberGroup(id, payload),
+    mutationFn: (payload: {
+      groupId?: number
+      groupSlug?: string
+      role?: string
+    }) => addMemberGroup(id, payload),
     onSuccess: invalidate,
   })
 }

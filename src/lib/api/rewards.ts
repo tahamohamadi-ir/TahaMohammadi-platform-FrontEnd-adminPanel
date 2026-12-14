@@ -32,8 +32,21 @@ export interface MemberPointsOut {
   wallet: { balance: number; lifetimeEarned: number; lifetimeSpent: number }
   referralCode: string
   referredBy: { memberId: number; email: string; status: string } | null
-  referralsSent: { id: number; referredId: number; referredEmail: string; status: string; createdAt: string }[]
-  ledger: { id: number; eventType: string; delta: number; balanceAfter: number; note: string; createdAt: string }[]
+  referralsSent: {
+    id: number
+    referredId: number
+    referredEmail: string
+    status: string
+    createdAt: string
+  }[]
+  ledger: {
+    id: number
+    eventType: string
+    delta: number
+    balanceAfter: number
+    note: string
+    createdAt: string
+  }[]
   personalCodes: PromoCodeOut[]
 }
 

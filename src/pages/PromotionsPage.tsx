@@ -61,10 +61,19 @@ export function PromotionsPage() {
   const [refPoints, setRefPoints] = useState('')
 
   function downloadBulkCsv(items: PromoCodeOut[]) {
-    const csv = ['code,kind,creditAmount,discountType,discountValue,maxUsesTotal']
+    const csv = [
+      'code,kind,creditAmount,discountType,discountValue,maxUsesTotal',
+    ]
       .concat(
         items.map((i) =>
-          [i.code, i.kind, i.creditAmount ?? '', i.discountType, i.discountValue ?? '', i.maxUsesTotal ?? ''].join(','),
+          [
+            i.code,
+            i.kind,
+            i.creditAmount ?? '',
+            i.discountType,
+            i.discountValue ?? '',
+            i.maxUsesTotal ?? '',
+          ].join(','),
         ),
       )
       .join('\n')
@@ -102,7 +111,13 @@ export function PromotionsPage() {
           <section className="admin-panel space-y-4">
             <h2>Create Single or Bulk Codes</h2>
             <div className="grid gap-3 sm:grid-cols-4">
-              <TextField id="pr-code" label="Code (blank=auto)" value={code} onChange={setCode} placeholder="WELCOME25" />
+              <TextField
+                id="pr-code"
+                label="Code (blank=auto)"
+                value={code}
+                onChange={setCode}
+                placeholder="WELCOME25"
+              />
               <SelectField
                 id="pr-kind"
                 label="Kind"
@@ -110,9 +125,19 @@ export function PromotionsPage() {
                 onChange={(v) => setKind(v as PromoCodeOut['kind'])}
                 options={KIND_OPTIONS.slice(1)}
               />
-              <TextField id="pr-max" label="Max total uses" value={maxUses} onChange={setMaxUses} />
+              <TextField
+                id="pr-max"
+                label="Max total uses"
+                value={maxUses}
+                onChange={setMaxUses}
+              />
               {kind === 'credit_voucher' || kind === 'invite' ? (
-                <TextField id="pr-cred" label="Credit amount" value={creditAmount} onChange={setCreditAmount} />
+                <TextField
+                  id="pr-cred"
+                  label="Credit amount"
+                  value={creditAmount}
+                  onChange={setCreditAmount}
+                />
               ) : null}
               {kind === 'discount' ? (
                 <>
@@ -127,13 +152,28 @@ export function PromotionsPage() {
                       { value: 'fixed_usd_cents', label: 'Fixed USD cents' },
                     ]}
                   />
-                  <TextField id="pr-dv" label="Discount value" value={discountValue} onChange={setDiscountValue} />
+                  <TextField
+                    id="pr-dv"
+                    label="Discount value"
+                    value={discountValue}
+                    onChange={setDiscountValue}
+                  />
                 </>
               ) : null}
               {kind === 'invite' || kind === 'entitlement_grant' ? (
                 <>
-                  <TextField id="pr-grp" label="Grant group slug" value={grantGroupSlug} onChange={setGrantGroupSlug} />
-                  <TextField id="pr-pln" label="Grant plan slug" value={grantPlanSlug} onChange={setGrantPlanSlug} />
+                  <TextField
+                    id="pr-grp"
+                    label="Grant group slug"
+                    value={grantGroupSlug}
+                    onChange={setGrantGroupSlug}
+                  />
+                  <TextField
+                    id="pr-pln"
+                    label="Grant plan slug"
+                    value={grantPlanSlug}
+                    onChange={setGrantPlanSlug}
+                  />
                 </>
               ) : null}
             </div>
@@ -148,7 +188,8 @@ export function PromotionsPage() {
                     kind,
                     creditAmount: creditAmount ? Number(creditAmount) : null,
                     discountType: kind === 'discount' ? discountType : '',
-                    discountValue: kind === 'discount' ? Number(discountValue || 0) : null,
+                    discountValue:
+                      kind === 'discount' ? Number(discountValue || 0) : null,
                     grantGroupSlug: grantGroupSlug.trim() || undefined,
                     grantPlanSlug: grantPlanSlug.trim() || undefined,
                     maxUsesTotal: maxUses ? Number(maxUses) : null,
@@ -159,8 +200,18 @@ export function PromotionsPage() {
               >
                 {tr('Create')}
               </button>
-              <TextField id="pr-bp" label="Bulk prefix" value={bulkPrefix} onChange={setBulkPrefix} />
-              <TextField id="pr-bc" label="Bulk count (1-200)" value={bulkCount} onChange={setBulkCount} />
+              <TextField
+                id="pr-bp"
+                label="Bulk prefix"
+                value={bulkPrefix}
+                onChange={setBulkPrefix}
+              />
+              <TextField
+                id="pr-bc"
+                label="Bulk count (1-200)"
+                value={bulkCount}
+                onChange={setBulkCount}
+              />
               <button
                 type="button"
                 className="admin-button admin-button--secondary"
@@ -195,7 +246,12 @@ export function PromotionsPage() {
 
           <section className="admin-panel space-y-3">
             <div className="flex flex-wrap gap-3">
-              <TextField id="pr-q" label="Search codes" value={q} onChange={setQ} />
+              <TextField
+                id="pr-q"
+                label="Search codes"
+                value={q}
+                onChange={setQ}
+              />
               <SelectField
                 id="pr-kf"
                 label="Filter kind"
@@ -214,7 +270,11 @@ export function PromotionsPage() {
                   rows={codes.data.items}
                   rowKey={(r) => r.id}
                   columns={[
-                    { key: 'code', header: 'Code', render: (r) => <code dir="ltr">{r.code}</code> },
+                    {
+                      key: 'code',
+                      header: 'Code',
+                      render: (r) => <code dir="ltr">{r.code}</code>,
+                    },
                     { key: 'kind', header: 'Kind', render: (r) => r.kind },
                     {
                       key: 'benefit',
@@ -226,8 +286,16 @@ export function PromotionsPage() {
                             ? `${r.discountValue} (${r.discountType})`
                             : r.grantPlanSlug || r.grantGroupSlug || '—',
                     },
-                    { key: 'used', header: 'Uses', render: (r) => `${r.usedCount}/${r.maxUsesTotal ?? '∞'}` },
-                    { key: 'active', header: 'Active', render: (r) => (r.isActive ? 'Yes' : 'No') },
+                    {
+                      key: 'used',
+                      header: 'Uses',
+                      render: (r) => `${r.usedCount}/${r.maxUsesTotal ?? '∞'}`,
+                    },
+                    {
+                      key: 'active',
+                      header: 'Active',
+                      render: (r) => (r.isActive ? 'Yes' : 'No'),
+                    },
                     {
                       key: 'del',
                       header: '',
@@ -279,9 +347,15 @@ export function PromotionsPage() {
                   className="admin-button"
                   onClick={async () => {
                     await updateRefCfg.mutateAsync({
-                      referrerCredits: refCredits ? Number(refCredits) : cfg.referrerCredits,
-                      referredCredits: refdCredits ? Number(refdCredits) : cfg.referredCredits,
-                      referrerPoints: refPoints ? Number(refPoints) : cfg.referrerPoints,
+                      referrerCredits: refCredits
+                        ? Number(refCredits)
+                        : cfg.referrerCredits,
+                      referredCredits: refdCredits
+                        ? Number(refdCredits)
+                        : cfg.referredCredits,
+                      referrerPoints: refPoints
+                        ? Number(refPoints)
+                        : cfg.referrerPoints,
                     })
                     toast.success(tr('Saved'))
                   }}
@@ -298,11 +372,27 @@ export function PromotionsPage() {
               rows={refEvents.data.items}
               rowKey={(r) => r.id}
               columns={[
-                { key: 'referrer', header: 'Referrer', render: (r) => <span dir="ltr">{r.referrerEmail}</span> },
-                { key: 'referred', header: 'Referred', render: (r) => <span dir="ltr">{r.referredEmail}</span> },
-                { key: 'code', header: 'Code', render: (r) => <code dir="ltr">{r.codeUsed}</code> },
+                {
+                  key: 'referrer',
+                  header: 'Referrer',
+                  render: (r) => <span dir="ltr">{r.referrerEmail}</span>,
+                },
+                {
+                  key: 'referred',
+                  header: 'Referred',
+                  render: (r) => <span dir="ltr">{r.referredEmail}</span>,
+                },
+                {
+                  key: 'code',
+                  header: 'Code',
+                  render: (r) => <code dir="ltr">{r.codeUsed}</code>,
+                },
                 { key: 'status', header: 'Status', render: (r) => r.status },
-                { key: 'at', header: 'Created', render: (r) => <DateText value={r.createdAt} withTime /> },
+                {
+                  key: 'at',
+                  header: 'Created',
+                  render: (r) => <DateText value={r.createdAt} withTime />,
+                },
                 {
                   key: 'act',
                   header: '',
@@ -311,7 +401,12 @@ export function PromotionsPage() {
                       <button
                         type="button"
                         className="admin-button admin-button--secondary"
-                        onClick={() => void rejectRef.mutateAsync({ id: r.id, reason: 'Manual review rejection' })}
+                        onClick={() =>
+                          void rejectRef.mutateAsync({
+                            id: r.id,
+                            reason: 'Manual review rejection',
+                          })
+                        }
                       >
                         {tr('Reject')}
                       </button>

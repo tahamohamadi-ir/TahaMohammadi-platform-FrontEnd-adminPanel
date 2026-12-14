@@ -55,7 +55,9 @@ export const fetchPromoCodes = (kind?: string, q?: string) => {
   const qs = new URLSearchParams()
   if (kind) qs.set('kind', kind)
   if (q) qs.set('q', q)
-  return adminJson<{ items: PromoCodeOut[] }>(`/promotions/codes?${qs.toString()}`)
+  return adminJson<{ items: PromoCodeOut[] }>(
+    `/promotions/codes?${qs.toString()}`,
+  )
 }
 
 export const createPromoCode = (payload: Record<string, unknown>) =>

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check src",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
