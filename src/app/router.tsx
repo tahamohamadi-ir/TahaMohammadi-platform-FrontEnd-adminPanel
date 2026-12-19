@@ -27,6 +27,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PageBuilderPage } from '@/pages/PageBuilderPage'
 import { PagesListPage } from '@/pages/PagesListPage'
 import { PublicationJobsPage } from '@/pages/PublicationJobsPage'
+import { ResumeEditorPage } from '@/pages/ResumeEditorPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SignInPage } from '@/pages/SignInPage'
 import { TimelinePage } from '@/pages/TimelinePage'
@@ -59,6 +60,7 @@ export function AppRouter() {
         <Route path="home" element={<HomePage />} />
         <Route path="pages" element={<PagesListPage />} />
         <Route path="pages/:id" element={<PageBuilderPage />} />
+        <Route path="resumes" element={<ResumeEditorPage />} />
         <Route path="timeline" element={<TimelinePage />} />
         <Route path="learning-game" element={<LearningGamePage />} />
         <Route path="roadmaps" element={<RoadmapsPage />} />

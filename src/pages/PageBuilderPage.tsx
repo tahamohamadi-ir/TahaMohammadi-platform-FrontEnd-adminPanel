@@ -23,8 +23,11 @@ const SECTION_HELP: Record<string, string> = {
   domains: 'Research interests as short columns.',
   focus_areas: 'A simple list of focus areas.',
   journey: 'Experience and education timeline.',
-  publications_list: 'Chosen publications.',
+  journey_path: 'Interactive story timeline across career and research stages.',
+  publications_list: 'Chosen publications, talks, and optional featured book.',
   writing_list: 'Latest articles.',
+  education_showcase:
+    'Dynamic courses and roadmaps showcase hydrated from live learning data.',
   rich_text: 'A block of text.',
   pull_quote: 'A highlighted quotation.',
   media_split: 'An image next to text.',
