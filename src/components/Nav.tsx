@@ -121,6 +121,13 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     requiresStaff: true,
   },
   {
+    to: '/resumes',
+    label: 'CV / Resumes',
+    labelFa: 'رزومه‌ها',
+    group: 'content',
+    requiresStaff: true,
+  },
+  {
     to: '/content/project',
     label: 'Projects',
     labelFa: 'پروژه‌ها',
