@@ -18,6 +18,28 @@ export default defineConfig({
       '@': path.resolve(dirname, 'src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('katex')) return 'katex-vendor'
+            if (id.includes('lucide-react')) return 'icons-vendor'
+            if (id.includes('@tanstack/react-query')) return 'query-vendor'
+            if (
+              id.includes('/react/') ||
+              id.includes('\\react\\') ||
+              id.includes('/react-dom/') ||
+              id.includes('\\react-dom\\') ||
+              id.includes('react-router')
+            ) {
+              return 'react-vendor'
+            }
+          }
+        },
+      },
+    },
+  },
   server: {
     // Explicit IPv4 bind so Playwright's webServer probe (127.0.0.1) and the
     // dev proxy match, regardless of how the OS resolves `localhost`.

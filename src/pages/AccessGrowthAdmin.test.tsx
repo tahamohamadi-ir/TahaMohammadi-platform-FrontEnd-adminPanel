@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as accessApi from '@/lib/api/access'
 import * as creditsApi from '@/lib/api/credits'
+import * as membersApi from '@/lib/api/members'
 import * as promotionsApi from '@/lib/api/promotions'
 import * as rewardsApi from '@/lib/api/rewards'
 import { PreferencesProvider } from '@/lib/preferences/PreferencesProvider'
@@ -146,7 +147,9 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
       })
 
     wrap(<AccessControlPage />)
-    expect(await screen.findByText('پروژه مخفی')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByText('پروژه مخفی')).toBeInTheDocument(),
+    )
     fireEvent.click(screen.getByLabelText('Select project:secret-proj'))
     fireEvent.change(screen.getByLabelText('When denied'), {
       target: { value: 'hide' },
@@ -241,9 +244,28 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
     fireEvent.change(screen.getByLabelText('Effect'), {
       target: { value: 'deny' },
     })
-    fireEvent.change(screen.getByLabelText('Member ID'), {
-      target: { value: '42' },
+    vi.spyOn(membersApi, 'fetchMembers').mockResolvedValue({
+      items: [
+        {
+          id: 42,
+          email: 'ali@example.com',
+          displayName: 'Ali Reza',
+          handle: 'ali',
+          locale: 'fa',
+          state: 'active',
+          emailVerified: true,
+          createdAt: '2026-12-01T00:00:00Z',
+          lastSeenAt: null,
+        },
+      ],
+      page: 1,
+      pageSize: 8,
+      total: 1,
     })
+    const input = screen.getByLabelText('Member')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'ali' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Ali Reza/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Block access (Deny)' }))
     await waitFor(() =>
       expect(bulkEnt).toHaveBeenCalledWith(
