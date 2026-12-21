@@ -12,12 +12,14 @@ import {
 import { EmptyState, LoadingState } from '@/components/ui/states'
 import { AdminApiError } from '@/lib/api/auth'
 import {
+  useAccessCatalog,
   useGrantMemberEntitlement,
   useGroups,
   useMemberEntitlements,
   usePlans,
   useRevokeMemberEntitlement,
 } from '@/lib/api/hooks/useAccess'
+import type { EntitlementEffect } from '@/lib/api/access'
 import {
   useAdjustMemberCredits,
   useMemberWallet,
@@ -106,6 +108,9 @@ export function MemberDetailPage() {
   const [entPlanSlug, setEntPlanSlug] = useState('')
   const [entScopeType, setEntScopeType] = useState('course')
   const [entScopeKey, setEntScopeKey] = useState('')
+  const [entEffect, setEntEffect] = useState<EntitlementEffect>('allow')
+  const [entPickerChoice, setEntPickerChoice] = useState('')
+  const accessCatalog = useAccessCatalog()
   const [entQuota, setEntQuota] = useState('')
   const [entDays, setEntDays] = useState('')
   const [entReason, setEntReason] = useState('')
@@ -604,18 +609,45 @@ export function MemberDetailPage() {
             />
             {!entPlanSlug ? (
               <>
-                <TextField
-                  id="ent-st"
-                  label="Scope type"
-                  value={entScopeType}
-                  onChange={setEntScopeType}
+                <SelectField
+                  id="ent-pick"
+                  label="Content picker"
+                  value={entPickerChoice}
+                  onChange={(val) => {
+                    setEntPickerChoice(val)
+                    const sep = val.indexOf(':')
+                    if (sep > 0) {
+                      setEntScopeType(val.slice(0, sep))
+                      setEntScopeKey(val.slice(sep + 1))
+                    }
+                  }}
+                  options={[
+                    {
+                      value: '',
+                      label: 'Select course/lesson/project/book/article…',
+                    },
+                    ...(accessCatalog.data?.items ?? []).map((it) => ({
+                      value: `${it.targetType}:${it.targetKey}`,
+                      label: `[${it.targetType}] ${it.titleFa || it.titleEn}`,
+                    })),
+                  ]}
                 />
                 <TextField
                   id="ent-sk"
                   label="Scope key"
                   value={entScopeKey}
                   onChange={setEntScopeKey}
-                  placeholder="calculus or mentoring.1on1"
+                  placeholder="calculus or course/lesson"
+                />
+                <SelectField
+                  id="ent-effect"
+                  label="Effect"
+                  value={entEffect}
+                  onChange={(v) => setEntEffect(v as EntitlementEffect)}
+                  options={[
+                    { value: 'allow', label: 'Allow' },
+                    { value: 'deny', label: 'Deny (block)' },
+                  ]}
                 />
               </>
             ) : null}
@@ -651,11 +683,14 @@ export function MemberDetailPage() {
                     planSlug: entPlanSlug || undefined,
                     scopeType: entPlanSlug ? undefined : entScopeType,
                     scopeKey: entPlanSlug ? undefined : entScopeKey.trim(),
+                    effect: entEffect,
                     quotaTotal: entQuota ? Number(entQuota) : null,
                     durationDays: entDays ? Number(entDays) : null,
                     reason: entReason.trim(),
                   }),
-                'Entitlement granted.',
+                entEffect === 'deny'
+                  ? 'Block rule (deny) saved.'
+                  : 'Entitlement granted.',
                 'Could not grant entitlement.',
               )
             }
@@ -734,7 +769,27 @@ export function MemberDetailPage() {
                     </code>
                   ),
                 },
-                { key: 'source', header: 'Source', render: (e) => e.source },
+                {
+                  key: 'effect',
+                  header: 'Effect',
+                  render: (e) => (
+                    <strong
+                      className={
+                        (e.effect ?? 'allow') === 'deny'
+                          ? 'text-destructive'
+                          : 'text-emerald-700'
+                      }
+                    >
+                      {(e.effect ?? 'allow').toUpperCase()}
+                    </strong>
+                  ),
+                },
+                {
+                  key: 'source',
+                  header: 'Owner',
+                  render: (e) =>
+                    e.groupSlug ? `Group (${e.groupSlug})` : 'Direct',
+                },
                 {
                   key: 'quota',
                   header: 'Quota',
