@@ -293,9 +293,7 @@ export const fetchAccessItemDetail = (
     .split('/')
     .map((seg) => encodeURIComponent(seg))
     .join('/')
-  const qs = chapterKey
-    ? `?chapterKey=${encodeURIComponent(chapterKey)}`
-    : ''
+  const qs = chapterKey ? `?chapterKey=${encodeURIComponent(chapterKey)}` : ''
   return adminJson<AccessItemDetailOut>(
     `/access/items/${encodeURIComponent(targetType)}/${encodedKey}${qs}`,
   )

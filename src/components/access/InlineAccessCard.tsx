@@ -171,9 +171,7 @@ export function InlineAccessCard({
 
       {eff ? (
         <p className="text-muted-foreground m-0 text-xs">
-          {directPol
-            ? 'Direct policy'
-            : `Inherited from ${eff.inheritedFrom}`}{' '}
+          {directPol ? 'Direct policy' : `Inherited from ${eff.inheritedFrom}`}{' '}
           ·{' '}
           <strong>
             {eff.accessMode === 'public'
@@ -338,7 +336,9 @@ export function InlineAccessCard({
               <span className="min-w-0 truncate">
                 <strong
                   className={
-                    g.effect === 'deny' ? 'text-destructive' : 'text-emerald-700'
+                    g.effect === 'deny'
+                      ? 'text-destructive'
+                      : 'text-emerald-700'
                   }
                 >
                   {g.effect.toUpperCase()}

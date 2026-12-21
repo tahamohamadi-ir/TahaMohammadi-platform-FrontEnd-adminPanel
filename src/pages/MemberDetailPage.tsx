@@ -622,7 +622,10 @@ export function MemberDetailPage() {
                     }
                   }}
                   options={[
-                    { value: '', label: 'Select course/lesson/project/book/article…' },
+                    {
+                      value: '',
+                      label: 'Select course/lesson/project/book/article…',
+                    },
                     ...(accessCatalog.data?.items ?? []).map((it) => ({
                       value: `${it.targetType}:${it.targetKey}`,
                       label: `[${it.targetType}] ${it.titleFa || it.titleEn}`,

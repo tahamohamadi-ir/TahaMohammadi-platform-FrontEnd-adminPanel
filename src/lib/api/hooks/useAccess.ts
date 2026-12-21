@@ -105,7 +105,12 @@ export function useRevokeMemberEntitlement(memberId: number) {
 
 export function useAccessCatalog(params?: { type?: string; q?: string }) {
   return useQuery({
-    queryKey: ['access', 'catalog', params?.type ?? '', params?.q ?? ''] as const,
+    queryKey: [
+      'access',
+      'catalog',
+      params?.type ?? '',
+      params?.q ?? '',
+    ] as const,
     queryFn: () => api.fetchAccessCatalog(params),
   })
 }
@@ -116,7 +121,13 @@ export function useAccessItemDetail(
   chapterKey?: string,
 ) {
   return useQuery({
-    queryKey: ['access', 'item', targetType ?? '', targetKey ?? '', chapterKey ?? ''] as const,
+    queryKey: [
+      'access',
+      'item',
+      targetType ?? '',
+      targetKey ?? '',
+      chapterKey ?? '',
+    ] as const,
     queryFn: () =>
       api.fetchAccessItemDetail(
         targetType as string,

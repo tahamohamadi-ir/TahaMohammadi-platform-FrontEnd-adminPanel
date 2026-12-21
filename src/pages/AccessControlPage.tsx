@@ -150,7 +150,8 @@ export function AccessControlPage() {
     const rows = catalog.data?.items ?? []
     if (!catalogStatus) return rows
     return rows.filter((row) => {
-      if (catalogStatus === 'public') return row.effectiveAccessMode === 'public'
+      if (catalogStatus === 'public')
+        return row.effectiveAccessMode === 'public'
       if (catalogStatus === 'hidden')
         return (
           row.effectiveAccessMode !== 'public' &&
@@ -232,7 +233,10 @@ export function AccessControlPage() {
         accessMode: bulkMode,
         deniedVisibility: bulkVisibility,
         previewMode: bulkPreview,
-        previewBlocks: Math.min(20, Math.max(1, Number(bulkPreviewBlocks) || 2)),
+        previewBlocks: Math.min(
+          20,
+          Math.max(1, Number(bulkPreviewBlocks) || 2),
+        ),
       })
       toast.success(`Updated ${res.count} items.`)
     } catch {
@@ -1126,7 +1130,9 @@ function ItemAccessInspector({
               render: (g) => (
                 <strong
                   className={
-                    g.effect === 'deny' ? 'text-destructive' : 'text-emerald-700'
+                    g.effect === 'deny'
+                      ? 'text-destructive'
+                      : 'text-emerald-700'
                   }
                 >
                   {g.effect.toUpperCase()}
@@ -1158,7 +1164,9 @@ function ItemAccessInspector({
                         groupIds: g.ownerType === 'group' ? [g.ownerId] : [],
                         accountIds:
                           g.ownerType === 'account' ? [g.ownerId] : [],
-                        targets: [{ targetType: g.scopeType, targetKey: g.scopeKey }],
+                        targets: [
+                          { targetType: g.scopeType, targetKey: g.scopeKey },
+                        ],
                       })
                       toast.success(tr('Revoked'))
                     }}

@@ -90,7 +90,9 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
     })
 
     wrap(<AccessControlPage />)
-    fireEvent.click(screen.getByRole('tab', { name: 'Course Inheritance Tree' }))
+    fireEvent.click(
+      screen.getByRole('tab', { name: 'Course Inheritance Tree' }),
+    )
     expect(await screen.findByText('Calculus')).toBeInTheDocument()
     expect(screen.getByText(/Limits/)).toBeInTheDocument()
 
@@ -136,10 +138,12 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
     vi.spyOn(accessApi, 'fetchPolicies').mockResolvedValue({ items: [] })
     vi.spyOn(accessApi, 'fetchGroups').mockResolvedValue({ items: [] })
     vi.spyOn(accessApi, 'fetchPlans').mockResolvedValue({ items: [] })
-    const bulkPolicy = vi.spyOn(accessApi, 'bulkUpsertPolicy').mockResolvedValue({
-      policies: [],
-      count: 1,
-    })
+    const bulkPolicy = vi
+      .spyOn(accessApi, 'bulkUpsertPolicy')
+      .mockResolvedValue({
+        policies: [],
+        count: 1,
+      })
 
     wrap(<AccessControlPage />)
     expect(await screen.findByText('پروژه مخفی')).toBeInTheDocument()
@@ -206,14 +210,16 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
     wrap(
       <InlineAccessCard
         entity="lesson"
-        content={{
-          id: 9,
-          locale: 'fa',
-          slug: 'l1',
-          status: 'published',
-          updatedAt: '2026-12-21T00:00:00Z',
-          fields: { slug: 'l1', courseSlug: 'lin-alg' },
-        } as never}
+        content={
+          {
+            id: 9,
+            locale: 'fa',
+            slug: 'l1',
+            status: 'published',
+            updatedAt: '2026-12-21T00:00:00Z',
+            fields: { slug: 'l1', courseSlug: 'lin-alg' },
+          } as never
+        }
       />,
     )
     expect(await screen.findByText('lesson:lin-alg/l1')).toBeInTheDocument()
