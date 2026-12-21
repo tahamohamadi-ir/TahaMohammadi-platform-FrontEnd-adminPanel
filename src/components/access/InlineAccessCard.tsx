@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { MemberAutocomplete } from '@/components/access/MemberAutocomplete'
 import { SelectField, TextField } from '@/components/ui/primitives'
 import type {
   AccessMode,
@@ -275,29 +276,29 @@ export function InlineAccessCard({
             value={grantKind}
             onChange={(v) => setGrantKind(v as 'group' | 'account')}
             options={[
-              { value: 'group', label: 'Group' },
-              { value: 'account', label: 'Member ID' },
+              { value: 'group', label: tr('Group') },
+              { value: 'account', label: tr('Member') },
             ]}
           />
           <SelectField
             id="inline-grant-effect"
-            label="Effect"
+            label={tr('Effect')}
             value={effect}
             onChange={(v) => setEffect(v as EntitlementEffect)}
             options={[
-              { value: 'allow', label: 'Allow' },
-              { value: 'deny', label: 'Deny' },
+              { value: 'allow', label: tr('Allow') },
+              { value: 'deny', label: tr('Deny') },
             ]}
           />
         </div>
         {grantKind === 'group' ? (
           <SelectField
             id="inline-grant-group"
-            label="Group"
+            label={tr('Group')}
             value={selectedGroupId}
             onChange={setSelectedGroupId}
             options={[
-              { value: '', label: 'Select group…' },
+              { value: '', label: tr('Select group…') },
               ...(groups.data?.items ?? []).map((g) => ({
                 value: String(g.id),
                 label: g.nameFa || g.nameEn || g.slug,
@@ -305,12 +306,11 @@ export function InlineAccessCard({
             ]}
           />
         ) : (
-          <TextField
+          <MemberAutocomplete
             id="inline-grant-member"
-            label="Member ID"
+            label="Member"
             value={memberIdInput}
-            onChange={setMemberIdInput}
-            placeholder="e.g. 12"
+            onChange={(id) => setMemberIdInput(id)}
           />
         )}
         <button
