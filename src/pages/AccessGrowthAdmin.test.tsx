@@ -9,6 +9,7 @@ import * as promotionsApi from '@/lib/api/promotions'
 import * as rewardsApi from '@/lib/api/rewards'
 import { PreferencesProvider } from '@/lib/preferences/PreferencesProvider'
 import { AccessControlPage } from '@/pages/AccessControlPage'
+import { InlineAccessCard } from '@/components/access/InlineAccessCard'
 import { CreditsPage } from '@/pages/CreditsPage'
 import { PlansPage } from '@/pages/PlansPage'
 import { PromotionsPage } from '@/pages/PromotionsPage'
@@ -69,6 +70,7 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
         },
       ],
     })
+    vi.spyOn(accessApi, 'fetchAccessCatalog').mockResolvedValue({ items: [] })
     vi.spyOn(accessApi, 'fetchPolicies').mockResolvedValue({ items: [] })
     vi.spyOn(accessApi, 'fetchGroups').mockResolvedValue({ items: [] })
     vi.spyOn(accessApi, 'fetchPlans').mockResolvedValue({ items: [] })
@@ -88,6 +90,7 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
     })
 
     wrap(<AccessControlPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Course Inheritance Tree' }))
     expect(await screen.findByText('Calculus')).toBeInTheDocument()
     expect(screen.getByText(/Limits/)).toBeInTheDocument()
 
@@ -100,6 +103,149 @@ describe('Admin Access, Plans, Promotions, Credits & Rewards pages (ADR-0013)', 
           targetType: 'chapter',
           targetKey: 'calculus/ch1',
           accessMode: 'public',
+        }),
+        expect.anything(),
+      ),
+    )
+  })
+
+  it('AccessControlPage catalog supports bulk hidden policy and item inspection', async () => {
+    vi.spyOn(accessApi, 'fetchAccessCatalog').mockResolvedValue({
+      items: [
+        {
+          targetType: 'project',
+          targetKey: 'secret-proj',
+          parentKey: '',
+          titleFa: 'پروژه مخفی',
+          titleEn: 'Secret Project',
+          effectiveAccessMode: 'public',
+          effectiveDeniedVisibility: 'show_locked',
+          effectivePreviewMode: 'summary',
+          effectivePreviewBlocks: 2,
+          inheritedFrom: 'default',
+          directPolicy: null,
+          allowCount: 0,
+          denyCount: 0,
+        },
+      ],
+    })
+    vi.spyOn(accessApi, 'fetchAccessTree').mockResolvedValue({
+      learningSectionPolicy: null,
+      courses: [],
+    })
+    vi.spyOn(accessApi, 'fetchPolicies').mockResolvedValue({ items: [] })
+    vi.spyOn(accessApi, 'fetchGroups').mockResolvedValue({ items: [] })
+    vi.spyOn(accessApi, 'fetchPlans').mockResolvedValue({ items: [] })
+    const bulkPolicy = vi.spyOn(accessApi, 'bulkUpsertPolicy').mockResolvedValue({
+      policies: [],
+      count: 1,
+    })
+
+    wrap(<AccessControlPage />)
+    expect(await screen.findByText('پروژه مخفی')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('Select project:secret-proj'))
+    fireEvent.change(screen.getByLabelText('When denied'), {
+      target: { value: 'hide' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Apply policy \(1\)/ }))
+    await waitFor(() =>
+      expect(bulkPolicy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          targets: [{ targetType: 'project', targetKey: 'secret-proj' }],
+          accessMode: 'entitled',
+          deniedVisibility: 'hide',
+        }),
+        expect.anything(),
+      ),
+    )
+  })
+
+  it('InlineAccessCard applies hidden preset and explicit deny grant', async () => {
+    vi.spyOn(accessApi, 'fetchAccessItemDetail').mockResolvedValue({
+      targetType: 'lesson',
+      targetKey: 'lin-alg/l1',
+      effectiveDecision: {
+        targetType: 'lesson',
+        targetKey: 'lin-alg/l1',
+        allowed: false,
+        accessMode: 'entitled',
+        reason: 'entitlement_required',
+        inheritedFrom: 'course',
+        previewMode: 'summary',
+        previewBlocks: 2,
+        deniedVisibility: 'show_locked',
+      },
+      inheritanceChain: [],
+      directPolicy: null,
+      entitlements: [],
+    })
+    vi.spyOn(accessApi, 'fetchGroups').mockResolvedValue({ items: [] })
+    const upsert = vi.spyOn(accessApi, 'upsertPolicy').mockResolvedValue({
+      policy: {
+        id: 5,
+        targetType: 'lesson',
+        targetKey: 'lin-alg/l1',
+        accessMode: 'entitled',
+        deniedVisibility: 'hide',
+        previewMode: 'summary',
+        previewBlocks: 2,
+        creditCost: null,
+        requiredPlanSlugs: [],
+        isActive: true,
+        note: '',
+        updatedAt: '2026-12-21T00:00:00Z',
+      },
+    })
+    const bulkEnt = vi.spyOn(accessApi, 'bulkEntitlements').mockResolvedValue({
+      action: 'grant',
+      created: 1,
+      skipped: 0,
+      revoked: 0,
+    })
+
+    wrap(
+      <InlineAccessCard
+        entity="lesson"
+        content={{
+          id: 9,
+          locale: 'fa',
+          slug: 'l1',
+          status: 'published',
+          updatedAt: '2026-12-21T00:00:00Z',
+          fields: { slug: 'l1', courseSlug: 'lin-alg' },
+        } as never}
+      />,
+    )
+    expect(await screen.findByText('lesson:lin-alg/l1')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Hidden (private)' }))
+    await waitFor(() =>
+      expect(upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          targetType: 'lesson',
+          targetKey: 'lin-alg/l1',
+          deniedVisibility: 'hide',
+        }),
+        expect.anything(),
+      ),
+    )
+
+    fireEvent.change(screen.getByLabelText('Grant target'), {
+      target: { value: 'account' },
+    })
+    fireEvent.change(screen.getByLabelText('Effect'), {
+      target: { value: 'deny' },
+    })
+    fireEvent.change(screen.getByLabelText('Member ID'), {
+      target: { value: '42' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Block access (Deny)' }))
+    await waitFor(() =>
+      expect(bulkEnt).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'grant',
+          effect: 'deny',
+          accountIds: [42],
+          targets: [{ targetType: 'lesson', targetKey: 'lin-alg/l1' }],
         }),
         expect.anything(),
       ),

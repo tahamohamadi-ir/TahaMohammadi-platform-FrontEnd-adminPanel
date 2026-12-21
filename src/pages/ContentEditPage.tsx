@@ -31,6 +31,7 @@ import { FamilyEditor } from '@/pages/content-edit/FamilyEditorSection'
 import { HistorySection } from '@/pages/content-edit/HistorySection'
 import { LifecycleSection } from '@/pages/content-edit/LifecycleSection'
 import { PreviewLinkSection } from '@/pages/content-edit/PreviewLinkSection'
+import { InlineAccessCard } from '@/components/access/InlineAccessCard'
 import {
   metadataStatusOptions,
   SchemaField,
@@ -397,6 +398,7 @@ export function ContentEditPage({ entity }: { entity: string }) {
             {entitySupportsPreview(entity) ? (
               <PreviewLinkSection entity={entity} contentId={data.id} />
             ) : null}
+            <InlineAccessCard entity={entity} content={data} />
             <HistorySection
               busy={busy}
               revisions={revisions}

@@ -102,3 +102,57 @@ export function useRevokeMemberEntitlement(memberId: number) {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['members'] }),
   })
 }
+
+export function useAccessCatalog(params?: { type?: string; q?: string }) {
+  return useQuery({
+    queryKey: ['access', 'catalog', params?.type ?? '', params?.q ?? ''] as const,
+    queryFn: () => api.fetchAccessCatalog(params),
+  })
+}
+
+export function useAccessItemDetail(
+  targetType: string | null,
+  targetKey: string | null,
+  chapterKey?: string,
+) {
+  return useQuery({
+    queryKey: ['access', 'item', targetType ?? '', targetKey ?? '', chapterKey ?? ''] as const,
+    queryFn: () =>
+      api.fetchAccessItemDetail(
+        targetType as string,
+        targetKey as string,
+        chapterKey,
+      ),
+    enabled: Boolean(targetType && targetKey),
+  })
+}
+
+export function useBulkUpsertPolicy() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: api.bulkUpsertPolicy,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['access'] })
+      void qc.invalidateQueries({ queryKey: ['members'] })
+    },
+  })
+}
+
+export function useBulkEntitlements() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: api.bulkEntitlements,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['access'] })
+      void qc.invalidateQueries({ queryKey: ['members'] })
+    },
+  })
+}
+
+export function useGroupDetail(groupId: number | null) {
+  return useQuery({
+    queryKey: ['access', 'group-detail', groupId] as const,
+    queryFn: () => api.fetchGroupDetail(groupId as number),
+    enabled: groupId !== null,
+  })
+}
